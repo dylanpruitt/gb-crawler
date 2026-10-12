@@ -1,3 +1,5 @@
+SECTION "Utils", ROM0
+
 ; Copy bytes from one area to another.
 ; @param de: Source
 ; @param hl: Destination

@@ -1,4 +1,4 @@
-; Tiles
+; Dungeon Tiles
 DEF TNONE EQU $00 ; empty tile
 DEF TWALL EQU $01 ; wall tile
 DEF TDOOR EQU $02 ; key door
