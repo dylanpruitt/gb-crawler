@@ -33,6 +33,7 @@ WaitVBlank:
     ld [wPlayerPosition], a
 
     call ClearBackground
+    call RenderNorthView
 
     ; Turn the LCD on
     ld a, LCDC_ON | LCDC_BG_ON
@@ -46,18 +47,19 @@ Done:
 	jr Done
 
 ; Set all tiles in dungeon screen to blank dark gray tiles.
-; Moves through a certain set of tiles each row ($03-$0E, $23-$2E,...,$183,$18E)
+; Moves through a certain set of tiles each row ($03-$0E, $23-$2E,...,$183-$18E)
+; Modifies a/hl.
 ClearBackground:
 	ld hl, $9803 ; address at start of dungeon screen
 
-	.resetA
+	.row ; need to set a to 0 at the start of each row
 	ld a, 0
-	.row
+	.col
 	ld [hl], $0A
 	inc hl
 	inc a
 	cp 12 ; keep setting tiles until hitting end of row
-	jr nz, .row
+	jr nz, .col
 
 	; add $14 to hl to set it to start of next row
 	ld a, $14
@@ -71,10 +73,10 @@ ClearBackground:
 	; otherwise, go back to .row and render another row
 	ld a, $A3
 	cp l
-	jr nz, .resetA
+	jr nz, .row
 	ld a, $99
 	cp h
-	jr nz, .resetA
+	jr nz, .row
 
 	ret
 
@@ -99,7 +101,12 @@ RenderNorthView:
 	.render1R1D
 	; render tile to right of player + 1 out, if it's a wall
 	ld a, [wPlayerPosition]
-	ld hl, DungeonMap - $0E
+	add LOW(DungeonMap - $0F)
+	ld l, a
+	adc HIGH(DungeonMap - $0F)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
 	jr nz, .render1R2D
@@ -108,7 +115,13 @@ RenderNorthView:
 
 	.render1R2D
 	; render tile to right of player + 2 out, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $1E
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $1F)
+	ld l, a
+	adc HIGH(DungeonMap - $1F)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
 	jr nz, .render1R3D
@@ -116,8 +129,14 @@ RenderNorthView:
 	jr .render1D
 
 	.render1R3D
-	; render tile to right of player + 2 out, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $2E
+	; render tile to right of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $2F)
+	ld l, a
+	adc HIGH(DungeonMap - $2F)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
 	jr nz, .render1D
@@ -125,85 +144,951 @@ RenderNorthView:
 
 	.render1D
 	; render tile in front of player, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $10
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $10)
+	ld l, a
+	adc HIGH(DungeonMap - $10)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
-	; TODO replace with more complex middle stuff
-	jp nz, .render1L
+	jr nz, .render1L1DMiddle
 	call Render1DWall
 	jp .render1L
 
-	.render1L
-	; render tile to left of player, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $01
+	.render1L1DMiddle
+	; render tile to left of player + 1 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $11)
+	ld l, a
+	adc HIGH(DungeonMap - $11)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
-	jp nz, .render1L1D
+	jr nz, .render1L2DMiddle
+	call Render1L1DWallMiddle
+	jr .render2D
+
+	.render1L2DMiddle
+	; render tile to left of player + 2 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $21)
+	ld l, a
+	adc HIGH(DungeonMap - $21)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1L3DMiddle
+	call Render1L2DWallMiddle
+	jr .render2D
+
+	.render1L3DMiddle
+	; render tile to left of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $31)
+	ld l, a
+	adc HIGH(DungeonMap - $31)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render2D
+	call Render1L3DWallMiddle
+
+	.render2D
+	; render tile 2 tiles in front of player, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $20)
+	ld l, a
+	adc HIGH(DungeonMap - $20)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+
+	jr nz, .render1L2DRight
+	call Render2DWall
+	jp .render1R1DMiddle
+
+	; notation is a little confusing - render right side of wall
+	; for a tile to left of player + 2 out, if it's a wall
+	; left/middle pieces may be cut off if other walls are in front
+	; so the back walls are split into different sections
+	.render1L2DRight
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $21)
+	ld l, a
+	adc HIGH(DungeonMap - $21)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1L3DRight
+	call Render1L2DWallRight
+	jr .render3D
+
+	.render1L3DRight
+	; render tile to left of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $31)
+	ld l, a
+	adc HIGH(DungeonMap - $31)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render3D
+	call Render1L3DWallRight
+
+	.render3D
+	; render tile 3 tiles in front of player, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $30)
+	ld l, a
+	adc HIGH(DungeonMap - $30)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1R2DLeft
+	call Render3DWall
+
+	.render1R2DLeft
+	; render tile to right of player + 2 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $1F)
+	ld l, a
+	adc HIGH(DungeonMap - $1F)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1R3DLeft
+	call Render1R2DWallLeft
+	jr .render1R1DMiddle
+
+	.render1R3DLeft
+	; render tile to right of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $2F)
+	ld l, a
+	adc HIGH(DungeonMap - $2F)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1R1DMiddle
+	call Render1R3DWallLeft
+
+	.render1R1DMiddle
+	; render tile to right of player + 1 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $0F)
+	ld l, a
+	adc HIGH(DungeonMap - $0F)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1R2DMiddle
+	call Render1R1DWallMiddle
+	jr .render1L
+
+	.render1R2DMiddle
+	; render tile to right of player + 2 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $1F)
+	ld l, a
+	adc HIGH(DungeonMap - $1F)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1R3DMiddle
+	call Render1R2DWallMiddle
+	jr .render1L
+
+	.render1R3DMiddle
+	; render tile to right of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $2F)
+	ld l, a
+	adc HIGH(DungeonMap - $2F)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1L
+	call Render1R3DWallMiddle
+
+	.render1L
+	; render tile to left of player, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $01)
+	ld l, a
+	adc HIGH(DungeonMap - $01)
+	sub l
+	ld h, a
+
+	ld a, [hl]
+	cp a, TWALL
+	jr nz, .render1L1D
 	call Render1LWall
-	jp .end
+	jr .end
 
 	.render1L1D
 	; render tile to left of player + 1 out, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $11
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $11)
+	ld l, a
+	adc HIGH(DungeonMap - $11)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
-	jp nz, .render1L2D
+	jr nz, .render1L2D
 	call Render1L1DWall
-	jp .end
+	jr .end
 
 	.render1L2D
 	; render tile to left of player + 2 out, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $21
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $21)
+	ld l, a
+	adc HIGH(DungeonMap - $21)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
-	jp nz, .render1L3D
+	jr nz, .render1L3D
 	call Render1L2DWall
-	jp .end
+	jr .end
 
 	.render1L3D
-	; render tile to left of player + 2 out, if it's a wall
-	ld hl, $9800 + wPlayerPosition - $31
+	; render tile to left of player + 3 out, if it's a wall
+	ld a, [wPlayerPosition]
+	add LOW(DungeonMap - $31)
+	ld l, a
+	adc HIGH(DungeonMap - $31)
+	sub l
+	ld h, a
+
 	ld a, [hl]
 	cp a, TWALL
-	jp nz, .end
+	jr nz, .end
 	call Render1L3DWall
 
 	.end
 	ret
 
 Render1RWall:
-	ld hl, $9823
-	ld [hl], $01
-	ld hl, $9843
-	ld [hl], $01
-	ld hl, $9863
-	ld [hl], $01
-	ld hl, $9883
-	ld [hl], $01
+	ld hl, $982E
+	ld [hl], $1C
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $10
+
+	ld a, $6E
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $1A
+
 	ret
+
 Render1R1DWall:
+	ld hl, $982E
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $10
+
+	ld a, $6E
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $12
+
 	ret
+
 Render1R2DWall:
+	ld hl, $986E
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+
+	ld a, $2E
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $12
+
 	ret
+
 Render1R3DWall:
+	ld hl, $988E
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $09
+
+	ld a, $EE
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $990E
+	ld [hl], $12
+
 	ret
+
 Render1DWall:
+	ld hl, $9824
+
+	ld a, 0
+	.topBorder
+	ld [hl], $11
+	inc hl
+	inc a
+	cp 10 ; keep setting tiles until hitting end of row
+	jr nz, .topBorder
+
+	; add $16 to hl to set it to start of next row
+	ld a, $16
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	.row ; need to set a to 0 at the start of each row
+	ld a, 0
+	.col
+	ld [hl], $0C
+	inc hl
+	inc a
+	cp 10 ; keep setting tiles until hitting end of row
+	jr nz, .col
+
+	; add $16 to hl to set it to start of next row
+	ld a, $16
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	; once program hits $9964 it's gone past the tiles it needs to update
+	; otherwise, go back to .row and render another row
+	ld a, $64
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld a, 0
+	.bottomBorder
+	ld [hl], $12
+	inc hl
+	inc a
+	cp 10 ; keep setting tiles until hitting end of row
+	jr nz, .bottomBorder
+
 	ret
+
 Render1LWall:
 	ld hl, $9823
 	ld [hl], $15
-	ld hl, $9843
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
 	ld [hl], $20
-	ld hl, $9863
-	ld [hl], $20
-	ld hl, $9883
-	ld [hl], $20
+
+	ld a, $63
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $18
+
 	ret
+
 Render1L1DWall:
+	ld hl, $9823
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $20
+
+	ld a, $63
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $12
+
 	ret
+
 Render1L2DWall:
+	ld hl, $9863
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+
+	ld a, $23
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $12
+
 	ret
+
 Render1L3DWall:
+	ld hl, $9883
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $09
+
+	ld a, $E3
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $9903
+	ld [hl], $12
+
+	ret
+
+Render1L1DWallMiddle:
+	ld hl, $9844
+	ld [hl], $14
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+
+	ld a, $44
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $17
+
+	ld hl, $9865
+	ld [hl], $14
+	.row2
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $1F
+
+	ld a, $25
+	cp l
+	jr nz, .row2
+	ld a, $99
+	cp h
+	jr nz, .row2
+
+	ld [hl], $17
+
+	ret
+
+Render1L2DWallMiddle:
+	ld hl, $9864
+	ld [hl], $11
+	inc hl
+	ld [hl], $11
+	.row
+	; add $1F to hl to set it to next row
+	ld a, $1F
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+	inc hl
+	ld [hl], $0B
+
+	ld a, $05
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld hl, $9924
+	ld [hl], $12
+	inc hl
+	ld [hl], $12
+
+	ret
+
+Render1L3DWallMiddle:
+	ld hl, $9884
+	ld [hl], $11
+	inc hl
+	ld [hl], $11
+	.row
+	; add $1F to hl to set it to next row
+	ld a, $1F
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $09
+	inc hl
+	ld [hl], $09
+
+	ld a, $E5
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $9904
+	ld [hl], $12
+	inc hl
+	ld [hl], $12
+
+	ret
+
+Render2DWall:
+	ld hl, $9866
+
+	ld a, 0
+	.topBorder
+	ld [hl], $11
+	inc hl
+	inc a
+	cp 6 ; keep setting tiles until hitting end of row
+	jr nz, .topBorder
+
+	; add $1A to hl to set it to start of next row
+	ld a, $1A
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	.row ; need to set a to 0 at the start of each row
+	ld a, 0
+	.col
+	ld [hl], $0B
+	inc hl
+	inc a
+	cp 6 ; keep setting tiles until hitting end of row
+	jr nz, .col
+
+	; add $1A to hl to set it to start of next row
+	ld a, $1A
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	; once program hits $9926 it's gone past the tiles it needs to update
+	; otherwise, go back to .row and render another row
+	ld a, $26
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld a, 0
+	.bottomBorder
+	ld [hl], $12
+	inc hl
+	inc a
+	cp 6 ; keep setting tiles until hitting end of row
+	jr nz, .bottomBorder
+
+	ret
+
+Render1R1DWallMiddle:
+	ld hl, $984D
+	ld [hl], $1B
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+
+	ld a, $4D
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld [hl], $19
+
+	ld hl, $986C
+	ld [hl], $1B
+	.row2
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0F
+
+	ld a, $2C
+	cp l
+	jr nz, .row2
+	ld a, $99
+	cp h
+	jr nz, .row2
+
+	ld [hl], $19
+
+	ret
+
+Render1R2DWallMiddle:
+	ld hl, $986C
+	ld [hl], $11
+	inc hl
+	ld [hl], $11
+	.row
+	; add $1F to hl to set it to next row
+	ld a, $1F
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0B
+	inc hl
+	ld [hl], $0B
+
+	ld a, $0D
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld hl, $992C
+	ld [hl], $12
+	inc hl
+	ld [hl], $12
+
+	ret
+
+Render1R3DWallMiddle:
+	ld hl, $988C
+	ld [hl], $11
+	inc hl
+	ld [hl], $11
+	.row
+	; add $1F to hl to set it to next row
+	ld a, $1F
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $09
+	inc hl
+	ld [hl], $09
+
+	ld a, $ED
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $990C
+	ld [hl], $12
+	inc hl
+	ld [hl], $12
+
+	ret
+
+Render1L2DWallRight:
+	ld hl, $9886
+	ld [hl], $13
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $1E
+
+	ld a, $E6
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $9906
+	ld [hl], $16
+
+	ret
+
+Render1L3DWallRight:
+	ld hl, $9886
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $1D
+
+	ld a, $E6
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $9906
+	ld [hl], $12
+
+	ret
+
+Render3DWall:
+	ld hl, $9887
+
+	ld a, 0
+	.topBorder
+	ld [hl], $11
+	inc hl
+	inc a
+	cp 4 ; keep setting tiles until hitting end of row
+	jr nz, .topBorder
+
+	; add $1C to hl to set it to start of next row
+	ld a, $1C
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	.row ; need to set a to 0 at the start of each row
+	ld a, 0
+	.col
+	ld [hl], $09
+	inc hl
+	inc a
+	cp 4 ; keep setting tiles until hitting end of row
+	jr nz, .col
+
+	; add $1C to hl to set it to start of next row
+	ld a, $1C
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	; once program hits $9907 it's gone past the tiles it needs to update
+	; otherwise, go back to .row and render another row
+	ld a, $07
+	cp l
+	jr nz, .row
+	ld a, $99
+	cp h
+	jr nz, .row
+
+	ld a, 0
+	.bottomBorder
+	ld [hl], $12
+	inc hl
+	inc a
+	cp 4 ; keep setting tiles until hitting end of row
+	jr nz, .bottomBorder
+
+	ret
+
+Render1R2DWallLeft:
+	ld hl, $988B
+	ld [hl], $16
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0E
+
+	ld a, $EB
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $990B
+	ld [hl], $13
+
+	ret
+
+Render1R3DWallLeft:
+	ld hl, $988B
+	ld [hl], $11
+	.row
+	; add $20 to hl to set it to next row
+	ld a, $20
+	add l
+	ld l, a
+	adc h
+	sub l
+	ld h, a
+
+	ld [hl], $0D
+
+	ld a, $EB
+	cp l
+	jr nz, .row
+	ld a, $98
+	cp h
+	jr nz, .row
+
+	ld hl, $990B
+	ld [hl], $12
+
 	ret
 
 Tiles: INCBIN "assets/tileset.2bpp"
