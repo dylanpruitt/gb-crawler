@@ -1380,30 +1380,22 @@ RenderEastView:
 	.end
 	ret
 
-
 Render1RWall:
-	ld hl, $982E
-	ld [hl], $1C
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $982E                              ; 3c/3b
+	ld [hl], $1C                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $10
+	ld a, $10                                 ; 2c/2b
+	REPT 10
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 40c/20b total from rept
 
-	ld a, $6E
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
+	ld [hl], $1A                              ; 3c/2b
 
-	ld [hl], $1A
-
+	ld h, b                                   ; 1c/1b
+	                                          ; 56 cycles
 	ret
 
 Render1R1DWall:
@@ -1483,58 +1475,40 @@ Render1R3DWall:
 	ret
 
 Render1DWall:
-	ld hl, $9824
+	ld b, h                                            ; 1c/1b
+	ld hl, $9824 ; address at start of dungeon screen  ; 3c/3b
+	ld a, $11 ; store tile value to update             ; 2c/2b
+	ld c, 9 ; number of rows to update                 ; 2c/2b
+	ld de, $16 ; store offset constant for next row    ; 3c/3b
+	
+	; render top border
+	REPT 10
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 20c/10b
 
-	ld a, 0
-	.topBorder
-	ld [hl], $11
-	inc hl
-	inc a
-	cp 10 ; keep setting tiles until hitting end of row
-	jr nz, .topBorder
+	; render wall
+	add hl, de                                         ; 2c/1b
+	ld a, $0C                                          ; 2c/2b
+	
+	.loop
+	REPT 10
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 20c/10b
 
-	; add $16 to hl to set it to start of next row
-	ld a, $16
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	add hl, de                                         ; 2c/1b
+	dec c	                                           ; 1c/1b
+	jr nz, .loop                                       ; 2(+1 if taken)c/2b
+													   ; total 230c
 
-	.row ; need to set a to 0 at the start of each row
-	ld a, 0
-	.col
-	ld [hl], $0C
-	inc hl
-	inc a
-	cp 10 ; keep setting tiles until hitting end of row
-	jr nz, .col
+	; render bottom border
+	add hl, de                                         ; 2c/1b
+	ld a, $12                                          ; 2c/2b		
 
-	; add $16 to hl to set it to start of next row
-	ld a, $16
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-
-	; once program hits $9964 it's gone past the tiles it needs to update
-	; otherwise, go back to .row and render another row
-	ld a, $64
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld a, 0
-	.bottomBorder
-	ld [hl], $12
-	inc hl
-	inc a
-	cp 10 ; keep setting tiles until hitting end of row
-	jr nz, .bottomBorder
-
+	REPT 10
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 20c/10b
+	ld h, b                                            ; 1c/1b 
+                                                       ; total 266c
 	ret
 
 Render1LWall:
