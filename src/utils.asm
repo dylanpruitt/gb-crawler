@@ -4,7 +4,7 @@ SECTION "Utils", ROM0
 ; @param de: Source
 ; @param hl: Destination
 ; @param bc: Length
-MemCopy:
+MemCopy::
 	ld a, [de]
 	ld [hli], a
 	inc de
