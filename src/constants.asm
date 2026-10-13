@@ -1,9 +1,9 @@
 ; Dungeon Tiles
 DEF TNONE EQU $00 ; empty tile
-DEF TWALL EQU $01 ; wall tile
-DEF TDOOR EQU $02 ; key door
-DEF TCHESTU EQU $03 ; unopened chest
-DEF TCHESTO EQU $04 ; opened chest
+DEF TWALL EQU $80 ; wall tile - bit 7 is checked for solidity so anything >= $80 will be rendered
+DEF TDOOR EQU $81 ; key door
+DEF TCHESTU EQU $82 ; unopened chest
+DEF TCHESTO EQU $83 ; opened chest
 
 ; Directions
 DEF DNORTH EQU $00

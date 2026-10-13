@@ -196,48 +196,38 @@ ClearBackground:
 
 ; Render dungeon facing north from wPlayerPosition.
 RenderNorthView:
+	assert LOW(DungeonMap) == 0, "DungeonMap must be aligned for fast access!"
+    ld h, HIGH(wDungeonMap)
 
-	.render1R
+    .render1R
 	; render tile to right of player, if it's a wall
-	ld a, [wPlayerPosition]
-	add LOW(DungeonMap + $01)
-	ld l, a
-	adc HIGH(DungeonMap + $01)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
-	jr nz, .render1R1D
-	call Render1RWall
+ 	ld a, [wPlayerPosition]
+    inc a
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
+    jr nc, .render1R1D
+    call Render1RWall
 	jr .render1D
 
 	.render1R1D
 	; render tile to right of player + 1 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $0F)
-	ld l, a
-	adc HIGH(DungeonMap - $0F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
-	jr nz, .render1R2D
+    sub a, $0F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
+	jr nc, .render1R2D
 	call Render1R1DWall
 	jr .render1D
 
 	.render1R2D
 	; render tile to right of player + 2 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $1F)
-	ld l, a
-	adc HIGH(DungeonMap - $1F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $1F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R3D
 	call Render1R2DWall
 	jr .render1D
@@ -245,28 +235,20 @@ RenderNorthView:
 	.render1R3D
 	; render tile to right of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $2F)
-	ld l, a
-	adc HIGH(DungeonMap - $2F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $2F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1D
 	call Render1R3DWall
 
 	.render1D
 	; render tile in front of player, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $10)
-	ld l, a
-	adc HIGH(DungeonMap - $10)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $10
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L1DMiddle
 	call Render1DWall
 	jp .render1L
@@ -274,14 +256,10 @@ RenderNorthView:
 	.render1L1DMiddle
 	; render tile to left of player + 1 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $11)
-	ld l, a
-	adc HIGH(DungeonMap - $11)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $11
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L2DMiddle
 	call Render1L1DWallMiddle
 	jr .render2D
@@ -289,14 +267,10 @@ RenderNorthView:
 	.render1L2DMiddle
 	; render tile to left of player + 2 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $21)
-	ld l, a
-	adc HIGH(DungeonMap - $21)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $21
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L3DMiddle
 	call Render1L2DWallMiddle
 	jr .render2D
@@ -304,29 +278,20 @@ RenderNorthView:
 	.render1L3DMiddle
 	; render tile to left of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $31)
-	ld l, a
-	adc HIGH(DungeonMap - $31)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $31
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render2D
 	call Render1L3DWallMiddle
 
 	.render2D
 	; render tile 2 tiles in front of player, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $20)
-	ld l, a
-	adc HIGH(DungeonMap - $20)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
-
+    sub a, $20
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L2DRight
 	call Render2DWall
 	jp .render1R1DMiddle
@@ -337,14 +302,10 @@ RenderNorthView:
 	; so the back walls are split into different sections
 	.render1L2DRight
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $21)
-	ld l, a
-	adc HIGH(DungeonMap - $21)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $21
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L3DRight
 	call Render1L2DWallRight
 	jr .render3D
@@ -352,42 +313,30 @@ RenderNorthView:
 	.render1L3DRight
 	; render tile to left of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $31)
-	ld l, a
-	adc HIGH(DungeonMap - $31)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $31
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render3D
 	call Render1L3DWallRight
 
 	.render3D
 	; render tile 3 tiles in front of player, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $30)
-	ld l, a
-	adc HIGH(DungeonMap - $30)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $30
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R2DLeft
 	call Render3DWall
 
 	.render1R2DLeft
 	; render tile to right of player + 2 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $1F)
-	ld l, a
-	adc HIGH(DungeonMap - $1F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $1F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R3DLeft
 	call Render1R2DWallLeft
 	jr .render1R1DMiddle
@@ -395,28 +344,20 @@ RenderNorthView:
 	.render1R3DLeft
 	; render tile to right of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $2F)
-	ld l, a
-	adc HIGH(DungeonMap - $2F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $2F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R1DMiddle
 	call Render1R3DWallLeft
 
 	.render1R1DMiddle
 	; render tile to right of player + 1 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $0F)
-	ld l, a
-	adc HIGH(DungeonMap - $0F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $0F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R2DMiddle
 	call Render1R1DWallMiddle
 	jr .render1L
@@ -424,14 +365,10 @@ RenderNorthView:
 	.render1R2DMiddle
 	; render tile to right of player + 2 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $1F)
-	ld l, a
-	adc HIGH(DungeonMap - $1F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $1F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1R3DMiddle
 	call Render1R2DWallMiddle
 	jr .render1L
@@ -439,28 +376,20 @@ RenderNorthView:
 	.render1R3DMiddle
 	; render tile to right of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $2F)
-	ld l, a
-	adc HIGH(DungeonMap - $2F)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $2F
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L
 	call Render1R3DWallMiddle
 
 	.render1L
 	; render tile to left of player, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $01)
-	ld l, a
-	adc HIGH(DungeonMap - $01)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    dec a
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L1D
 	call Render1LWall
 	jr .end
@@ -468,14 +397,10 @@ RenderNorthView:
 	.render1L1D
 	; render tile to left of player + 1 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $11)
-	ld l, a
-	adc HIGH(DungeonMap - $11)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $11
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L2D
 	call Render1L1DWall
 	jr .end
@@ -483,14 +408,10 @@ RenderNorthView:
 	.render1L2D
 	; render tile to left of player + 2 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $21)
-	ld l, a
-	adc HIGH(DungeonMap - $21)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $21
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .render1L3D
 	call Render1L2DWall
 	jr .end
@@ -498,14 +419,10 @@ RenderNorthView:
 	.render1L3D
 	; render tile to left of player + 3 out, if it's a wall
 	ld a, [wPlayerPosition]
-	add LOW(DungeonMap - $31)
-	ld l, a
-	adc HIGH(DungeonMap - $31)
-	sub l
-	ld h, a
-
-	ld a, [hl]
-	cp a, TWALL
+    sub a, $31
+    ld l, a
+    ld a, [hl]
+    add a, a ; Check bit 7 for solidity
 	jr nz, .end
 	call Render1L3DWall
 
@@ -2201,6 +2118,29 @@ DungeonMap:
 	DB TWALL, TNONE, TNONE, TNONE, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL,
 	DB TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL, TWALL,
 DungeonMapEnd:
+
+DungeonMap: align 8
+pushc
+newcharmap Dungeon
+charmap " ", TNONE
+charmap "#", TWALL
+    db "################"
+    db "################"
+    db "################"
+    db "################"
+    db "################"
+    db "################"
+    db "################"
+    db "################"
+    db "#   ############"
+    db "### ############"
+    db "##  ############"
+    db "#      #########"
+    db "# #  ###########"
+    db "# # ############"
+    db "#   ############"
+    db "################"
+.end: popc
 
 SECTION "Globals", WRAM0
 wGameState: db
