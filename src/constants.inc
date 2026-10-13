@@ -1,3 +1,4 @@
+SECTION "Constants", ROM0
 ; Dungeon Tiles
 DEF TNONE EQU $00 ; empty tile
 DEF TWALL EQU $80 ; wall tile - bit 7 is checked for solidity so anything >= $80 will be rendered
