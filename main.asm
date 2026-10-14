@@ -1393,85 +1393,59 @@ Render1RWall:
 	ENDR                                      ; 40c/20b total from rept
 
 	ld [hl], $1A                              ; 3c/2b
-
 	ld h, b                                   ; 1c/1b
 	                                          ; 56 cycles
 	ret
 
 Render1R1DWall:
-	ld hl, $982E
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $982E                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $10
+	ld a, $10                                 ; 2c/2b
+	REPT 10
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 40c/20b total from rept
 
-	ld a, $6E
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 56 cycles
 	ret
 
 Render1R2DWall:
-	ld hl, $986E
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $986E                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0B
+	ld a, $0B                                 ; 2c/2b
+	REPT 6
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 24c/12b total from rept
 
-	ld a, $2E
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 40 cycles
 	ret
 
 Render1R3DWall:
-	ld hl, $988E
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $988E                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $09
+	ld a, $09                                 ; 2c/2b
+	REPT 4
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 16c/8b total from rept
 
-	ld a, $EE
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $990E
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 32 cycles
 	ret
 
 Render1DWall:
@@ -1501,551 +1475,388 @@ Render1DWall:
 													   ; total 230c
 
 	; render bottom border
-	add hl, de                                         ; 2c/1b
 	ld a, $12                                          ; 2c/2b		
 
 	REPT 10
 	ld [hl+], a                                        ; 2c/1b
 	ENDR                                               ; total 20c/10b
 	ld h, b                                            ; 1c/1b 
-                                                       ; total 266c
+                                                       ; 264 cycles
 	ret
 
 Render1LWall:
-	ld hl, $9823
-	ld [hl], $15
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9823                              ; 3c/3b
+	ld [hl], $15                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $20
+	ld a, $20                                 ; 2c/2b
+	REPT 10
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 40c/20b total from rept
 
-	ld a, $63
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld [hl], $18
-
+	ld [hl], $18                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 56 cycles
 	ret
 
 Render1L1DWall:
-	ld hl, $9823
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9823                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $20
+	ld a, $20                                 ; 2c/2b
+	REPT 10
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 40c/20b total from rept
 
-	ld a, $63
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 56 cycles
 	ret
 
 Render1L2DWall:
-	ld hl, $9863
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9863                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0B
+	ld a, $0B                                 ; 2c/2b
+	REPT 6
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 24c/12b total from rept
 
-	ld a, $23
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 40 cycles
 	ret
 
 Render1L3DWall:
-	ld hl, $9883
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9883                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $09
+	ld a, $09                                 ; 2c/2b
+	REPT 4
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 16c/8b total from rept
 
-	ld a, $E3
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $9903
-	ld [hl], $12
-
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 32 cycles
 	ret
 
 Render1L1DWallMiddle:
-	ld hl, $9844
-	ld [hl], $14
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9844                              ; 3c/3b
+	ld [hl], $14                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0B
+	ld a, $0B                                 ; 2c/2b
+	REPT 8
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 32c/16b total from rept
 
-	ld a, $44
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
+	ld [hl], $17                              ; 3c/2b
 
-	ld [hl], $17
+	ld hl, $9865                              ; 3c/3b
+	ld [hl], $14                              ; 3c/2b
 
-	ld hl, $9865
-	ld [hl], $14
-	.row2
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld a, $1F                                 ; 2c/2b
+	REPT 6
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 24c/12b total from rept
 
-	ld [hl], $1F
-
-	ld a, $25
-	cp l
-	jr nz, .row2
-	ld a, $99
-	cp h
-	jr nz, .row2
-
-	ld [hl], $17
-
+	ld [hl], $17                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+                                              ; 83 cycles
 	ret
 
 Render1L2DWallMiddle:
-	ld hl, $9864
-	ld [hl], $11
-	inc hl
-	ld [hl], $11
-	.row
-	; add $1F to hl to set it to next row
-	ld a, $1F
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9864                              ; 3c/3b
+	ld de, $1F                                ; 3c/3b
 
-	ld [hl], $0B
-	inc hl
-	ld [hl], $0B
+	; top border
+	ld a, $11                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
 
-	ld a, $05
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
+	; render wall
+	ld a, $0B                                 ; 2c/2b
+	REPT 5
+	add hl, de                                ; 2c/1b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 30c/15b total from rept
 
-	ld hl, $9924
-	ld [hl], $12
-	inc hl
-	ld [hl], $12
-
+	; bottom border
+	add hl, de                                ; 2c/1b
+	ld a, $12                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+    ld h, b                                   ; 1c/1b
+                                              ; 54 cycles
 	ret
 
 Render1L3DWallMiddle:
-	ld hl, $9884
-	ld [hl], $11
-	inc hl
-	ld [hl], $11
-	.row
-	; add $1F to hl to set it to next row
-	ld a, $1F
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9884                              ; 3c/3b
+	ld de, $1F                                ; 3c/3b
 
-	ld [hl], $09
-	inc hl
-	ld [hl], $09
+	; top border
+	ld a, $11                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
 
-	ld a, $E5
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
+	; render wall
+	ld a, $09                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 18c/9b total from rept
 
-	ld hl, $9904
-	ld [hl], $12
-	inc hl
-	ld [hl], $12
-
+	; bottom border
+	add hl, de                                ; 2c/1b
+	ld a, $12                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+                                              ; 41 cycles
 	ret
 
 Render2DWall:
-	ld hl, $9866
+	ld b, h                                            ; 1c/1b
+	ld hl, $9866 ; address at start of dungeon screen  ; 3c/3b
+	ld a, $11 ; store tile value to update             ; 2c/2b
+	ld c, 6 ; number of rows to update                 ; 2c/2b
+	ld de, $1A ; store offset constant for next row    ; 3c/3b
+	
+	; render top border
+	REPT 6
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 12c/10b
 
-	ld a, 0
-	.topBorder
-	ld [hl], $11
-	inc hl
-	inc a
-	cp 6 ; keep setting tiles until hitting end of row
-	jr nz, .topBorder
+	; render wall
+	add hl, de                                         ; 2c/1b
+	ld a, $0B                                          ; 2c/2b
+	
+	.loop
+	REPT 6
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 12c/10b
 
-	; add $1A to hl to set it to start of next row
-	ld a, $1A
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	add hl, de                                         ; 2c/1b
+	dec c	                                           ; 1c/1b
+	jr nz, .loop                                       ; 2(+1 if taken)c/2b
+													   ; total 130c
 
-	.row ; need to set a to 0 at the start of each row
-	ld a, 0
-	.col
-	ld [hl], $0B
-	inc hl
-	inc a
-	cp 6 ; keep setting tiles until hitting end of row
-	jr nz, .col
+	; render bottom border
+	ld a, $12                                          ; 2c/2b		
 
-	; add $1A to hl to set it to start of next row
-	ld a, $1A
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-
-	; once program hits $9926 it's gone past the tiles it needs to update
-	; otherwise, go back to .row and render another row
-	ld a, $26
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld a, 0
-	.bottomBorder
-	ld [hl], $12
-	inc hl
-	inc a
-	cp 6 ; keep setting tiles until hitting end of row
-	jr nz, .bottomBorder
-
+	REPT 6
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 12c/10b
+	ld h, b                                            ; 1c/1b 
+                                                       ; 145 cycles
 	ret
 
 Render1R1DWallMiddle:
-	ld hl, $984D
-	ld [hl], $1B
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $984D                              ; 3c/3b
+	ld [hl], $1B                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0B
+	ld a, $0B                                 ; 2c/2b
+	REPT 8
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 32c/16b total from rept
 
-	ld a, $4D
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
+	ld [hl], $19                              ; 3c/2b
 
-	ld [hl], $19
+	ld hl, $986C                              ; 3c/3b
+	ld [hl], $1B                              ; 3c/2b
 
-	ld hl, $986C
-	ld [hl], $1B
-	.row2
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld a, $0F                                 ; 2c/2b
+	REPT 6
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 24c/12b total from rept
 
-	ld [hl], $0F
-
-	ld a, $2C
-	cp l
-	jr nz, .row2
-	ld a, $99
-	cp h
-	jr nz, .row2
-
-	ld [hl], $19
-
+	ld [hl], $19                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+                                              ; 83 cycles
 	ret
 
 Render1R2DWallMiddle:
-	ld hl, $986C
-	ld [hl], $11
-	inc hl
-	ld [hl], $11
-	.row
-	; add $1F to hl to set it to next row
-	ld a, $1F
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $986C                              ; 3c/3b
+	ld de, $1F                                ; 3c/3b
 
-	ld [hl], $0B
-	inc hl
-	ld [hl], $0B
+	; top border
+	ld a, $11                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
 
-	ld a, $0D
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
+	; render wall
+	ld a, $0B                                 ; 2c/2b
+	REPT 5
+	add hl, de                                ; 2c/1b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 30c/15b total from rept
 
-	ld hl, $992C
-	ld [hl], $12
-	inc hl
-	ld [hl], $12
-
+	; bottom border
+	add hl, de                                ; 2c/1b
+	ld a, $12                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ld h, b                                   ; 1c/1b
+                                              ; 54 cycles
 	ret
 
 Render1R3DWallMiddle:
-	ld hl, $988C
-	ld [hl], $11
-	inc hl
-	ld [hl], $11
-	.row
-	; add $1F to hl to set it to next row
-	ld a, $1F
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $988C                              ; 3c/3b
+	ld de, $1F                                ; 3c/3b
 
-	ld [hl], $09
-	inc hl
-	ld [hl], $09
+	; top border
+	ld a, $11                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
 
-	ld a, $ED
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
+	; render wall
+	ld a, $09                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 18c/9b total from rept
 
-	ld hl, $990C
-	ld [hl], $12
-	inc hl
-	ld [hl], $12
-
+	; bottom border
+	add hl, de                                ; 2c/1b
+	ld a, $12                                 ; 2c/2b
+	ld [hli], a                               ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+    ld h, b                                   ; 1c/1b
+                                              ; 54 cycles
 	ret
 
 Render1L2DWallRight:
-	ld hl, $9886
-	ld [hl], $13
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9886                              ; 3c/3b
+	ld [hl], $13                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $1E
+	ld a, $1E                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 12c/6b total from rept
 
-	ld a, $E6
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $9906
-	ld [hl], $16
-
+	add hl, de                                ; 2c/1b
+	ld [hl], $16                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 30 cycles
 	ret
 
 Render1L3DWallRight:
-	ld hl, $9886
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $9886                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $1D
+	ld a, $1D                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 12c/6b total from rept
 
-	ld a, $E6
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $9906
-	ld [hl], $12
-
+	add hl, de                                ; 2c/1b
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 30 cycles
 	ret
 
 Render3DWall:
-	ld hl, $9887
+	ld b, h                                            ; 1c/1b
+	ld hl, $9887 ; address at start of dungeon screen  ; 3c/3b
+	ld a, $11 ; store tile value to update             ; 2c/2b
+	ld c, 4 ; number of rows to update                 ; 2c/2b
+	ld de, $1C ; store offset constant for next row    ; 3c/3b
+	
+	; render top border
+	REPT 4
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 8c/4b
 
-	ld a, 0
-	.topBorder
-	ld [hl], $11
-	inc hl
-	inc a
-	cp 4 ; keep setting tiles until hitting end of row
-	jr nz, .topBorder
+	; render wall
+	add hl, de                                         ; 2c/1b
+	ld a, $09                                          ; 2c/2b
+	
+	.loop
+	REPT 4
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 8c/4b
 
-	; add $1C to hl to set it to start of next row
-	ld a, $1C
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	add hl, de                                         ; 2c/1b
+	dec c	                                           ; 1c/1b
+	jr nz, .loop                                       ; 2(+1 if taken)c/2b
+													   ; total 64c
 
-	.row ; need to set a to 0 at the start of each row
-	ld a, 0
-	.col
-	ld [hl], $09
-	inc hl
-	inc a
-	cp 4 ; keep setting tiles until hitting end of row
-	jr nz, .col
+	; render bottom border
+	ld a, $12                                          ; 2c/2b		
 
-	; add $1C to hl to set it to start of next row
-	ld a, $1C
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
-
-	; once program hits $9907 it's gone past the tiles it needs to update
-	; otherwise, go back to .row and render another row
-	ld a, $07
-	cp l
-	jr nz, .row
-	ld a, $99
-	cp h
-	jr nz, .row
-
-	ld a, 0
-	.bottomBorder
-	ld [hl], $12
-	inc hl
-	inc a
-	cp 4 ; keep setting tiles until hitting end of row
-	jr nz, .bottomBorder
-
+	REPT 4
+	ld [hl+], a                                        ; 2c/1b
+	ENDR                                               ; total 8c/4b
+	ld h, b                                            ; 1c/1b 
+                                                       ; 75 cycles
 	ret
 
 Render1R2DWallLeft:
-	ld hl, $988B
-	ld [hl], $16
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $988B                              ; 3c/3b
+	ld [hl], $16                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0E
+	ld a, $0E                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 12c/6b total from rept
 
-	ld a, $EB
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $990B
-	ld [hl], $13
-
+	add hl, de                                ; 2c/1b
+	ld [hl], $13                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 30 cycles
 	ret
 
 Render1R3DWallLeft:
-	ld hl, $988B
-	ld [hl], $11
-	.row
-	; add $20 to hl to set it to next row
-	ld a, $20
-	add l
-	ld l, a
-	adc h
-	sub l
-	ld h, a
+	ld b, h                                   ; 1c/1b
+	ld hl, $988B                              ; 3c/3b
+	ld [hl], $11                              ; 3c/2b
+	ld de, $20                                ; 3c/3b
 
-	ld [hl], $0D
+	ld a, $0D                                 ; 2c/2b
+	REPT 3
+	add hl, de                                ; 2c/1b
+	ld [hl], a                                ; 2c/1b
+	ENDR                                      ; 12c/6b total from rept
 
-	ld a, $EB
-	cp l
-	jr nz, .row
-	ld a, $98
-	cp h
-	jr nz, .row
-
-	ld hl, $990B
-	ld [hl], $12
-
+	add hl, de                                ; 2c/1b
+	ld [hl], $12                              ; 3c/2b
+	ld h, b                                   ; 1c/1b
+	                                          ; 30 cycles
 	ret
 
 Tiles: INCBIN "assets/tileset.2bpp"
