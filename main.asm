@@ -115,37 +115,10 @@ Left:
 	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
-    ; facing north -> face west
-    cp a, DNORTH
-    jr nz, .west
-    ld a, DWEST
-    ld [wPlayerDirection], a
-    jr .end
+	inc a
+	res 2, a ; directions are $00-$03, this loops back to $00 from $03
+	ld [wPlayerDirection], a
 
-    .west
-    ; facing west -> face south
-    cp a, DWEST
-    jr nz, .south
-    ld a, DSOUTH
-    ld [wPlayerDirection], a
-    jr .end
-
-    .south
-    ; facing south -> face east
-    cp a, DSOUTH
-    jr nz, .east
-    ld a, DEAST
-    ld [wPlayerDirection], a
-    jr .end
-
-    .east
-    ; facing east -> face north
-    cp a, DEAST
-    jr nz, .end
-    ld a, DNORTH
-    ld [wPlayerDirection], a
-	
-	.end
     jp Main
 
 ; Then check the right button.
@@ -160,37 +133,14 @@ Right:
 	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
-    ; facing north -> face east
-    cp a, DNORTH
-    jr nz, .west
-    ld a, DEAST
-    ld [wPlayerDirection], a
-    jr .end
+	dec a ; directions are $00-$03, corrects underflow so $00 loops back to $03
+	cp a, $FF
+	jp nz, .updateDirection
+	ld a, $03
 
-    .west
-    ; facing east -> face south
-    cp a, DEAST
-    jr nz, .south
-    ld a, DSOUTH
-    ld [wPlayerDirection], a
-    jr .end
+	.updateDirection
+	ld [wPlayerDirection], a
 
-    .south
-    ; facing south -> face west
-    cp a, DSOUTH
-    jr nz, .east
-    ld a, DWEST
-    ld [wPlayerDirection], a
-    jr .end
-
-    .east
-    ; facing west -> face north
-    cp a, DWEST
-    jr nz, .end
-    ld a, DNORTH
-    ld [wPlayerDirection], a
-
-    .end
     jp Main
 
 ; Updates the dungeon screen, rendering dungeon based on what direction the player is looking.
