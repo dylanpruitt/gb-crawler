@@ -33,8 +33,9 @@ WaitVBlank:
     ld a, DNORTH
     ld [wPlayerDirection], a
 
-    ld a, 30
+    ld a, 0
     ld [wFrameCounter], a
+    ld [wShouldRender], a
 
     call RenderDungeonView
 
@@ -55,9 +56,19 @@ WaitVBlank2:
     cp 144
     jr c, WaitVBlank2
 
-    call RenderDungeonView
+    ld a, [wShouldRender]
+    or a
+    call nz, RenderDungeonView
     ; Check the current keys every frame and move left or right.
     call UpdateKeys
+
+    ld a, [wFrameCounter]
+    or a
+    jr z, CheckLeft
+
+    dec a
+    ld [wFrameCounter], a
+    jr Main
 
     ; First, check if the left button is pressed.
 CheckLeft:
@@ -65,6 +76,10 @@ CheckLeft:
     and a, PAD_LEFT
     jr z, CheckRight
 Left:
+	ld a, $01
+	ld [wShouldRender], a
+	ld a, 30
+	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
     ; facing north -> face west
@@ -106,6 +121,10 @@ CheckRight:
     and a, PAD_RIGHT
     jp z, Main
 Right:
+	ld a, $01
+	ld [wShouldRender], a
+	ld a, 30
+	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
     ; facing north -> face east
@@ -143,7 +162,6 @@ Right:
 
 ; Updates the dungeon screen, rendering dungeon based on what direction the player is looking.
 RenderDungeonView:
-
 	call ClearBackground
 
 	ld a, [wPlayerDirection]
@@ -170,6 +188,8 @@ RenderDungeonView:
 	call RenderEastView
 
 	.end
+	xor a
+	ld [wShouldRender], a
     ret
 
 ; Set all tiles in dungeon screen to blank dark gray tiles.
@@ -1648,8 +1668,8 @@ charmap "#", TWALL
     db "################"
     db "################"
     db "################"
-    db "################"
-    db "#   ############"
+    db "###  ###########"
+    db "#    ###########"
     db "### ############"
     db "##  ############"
     db "#      #########"
@@ -1664,3 +1684,4 @@ wGameState: db
 wPlayerPosition: db
 wPlayerDirection: db
 wFrameCounter: db
+wShouldRender: db
