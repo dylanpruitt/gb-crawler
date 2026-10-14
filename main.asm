@@ -1392,7 +1392,7 @@ Render2DWall:
 	ld b, h                                            ; 1c/1b
 	ld hl, $9866 ; address at start of dungeon screen  ; 3c/3b
 	ld a, $11 ; store tile value to update             ; 2c/2b
-	ld c, 6 ; number of rows to update                 ; 2c/2b
+	ld c, 5 ; number of rows to update                 ; 2c/2b
 	ld de, $1A ; store offset constant for next row    ; 3c/3b
 	
 	; render top border
@@ -1421,7 +1421,7 @@ Render2DWall:
 	ld [hl+], a                                        ; 2c/1b
 	ENDR                                               ; total 12c/10b
 	ld h, b                                            ; 1c/1b 
-                                                       ; 145 cycles
+                                                       ; <145 cycles
 	ret
 
 Render1R1DWallMiddle:
@@ -1546,7 +1546,7 @@ Render3DWall:
 	ld b, h                                            ; 1c/1b
 	ld hl, $9887 ; address at start of dungeon screen  ; 3c/3b
 	ld a, $11 ; store tile value to update             ; 2c/2b
-	ld c, 4 ; number of rows to update                 ; 2c/2b
+	ld c, 3 ; number of rows to update                 ; 2c/2b
 	ld de, $1C ; store offset constant for next row    ; 3c/3b
 	
 	; render top border
@@ -1566,7 +1566,7 @@ Render3DWall:
 	add hl, de                                         ; 2c/1b
 	dec c	                                           ; 1c/1b
 	jr nz, .loop                                       ; 2(+1 if taken)c/2b
-													   ; total 64c
+													   ; total 53c
 
 	; render bottom border
 	ld a, $12                                          ; 2c/2b		
@@ -1575,7 +1575,7 @@ Render3DWall:
 	ld [hl+], a                                        ; 2c/1b
 	ENDR                                               ; total 8c/4b
 	ld h, b                                            ; 1c/1b 
-                                                       ; 75 cycles
+                                                       ; 66 cycles
 	ret
 
 Render1R2DWallLeft:
