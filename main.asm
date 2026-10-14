@@ -1139,483 +1139,481 @@ RenderEastView:
 	ret
 
 Render1RWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $982E                              ; 3c/3b
-	ld [hl], $1C                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $982E
+	ld [hl], $1C
+	ld de, $20
 
-	ld a, $10                                 ; 2c/2b
+	ld a, $10
 	REPT 10
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 40c/20b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $1A                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 56 cycles
+	ld [hl], $1A
+	ld h, b
+
 	ret
 
 Render1R1DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $982E                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $982E
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $10                                 ; 2c/2b
+	ld a, $10
 	REPT 10
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 40c/20b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 56 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1R2DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $986E                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $986E
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 6
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 24c/12b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 40 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1R3DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $988E                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $988E
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $09                                 ; 2c/2b
+	ld a, $09
 	REPT 4
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 16c/8b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 32 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1DWall:
-	ld b, h                                            ; 1c/1b
-	ld hl, $9824 ; address at start of dungeon screen  ; 3c/3b
-	ld a, $11 ; store tile value to update             ; 2c/2b
-	ld c, 9 ; number of rows to update                 ; 2c/2b
-	ld de, $16 ; store offset constant for next row    ; 3c/3b
+	ld b, h         
+	ld hl, $9824 ; address at start of dungeon screen
+	ld a, $11 ; store tile value to update
+	ld c, 9 ; number of rows to update
+	ld de, $16 ; store offset constant for next row  
 	
 	; render top border
 	REPT 10
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 20c/10b
+	ld [hl+], a        
+	ENDR
 
 	; render wall
-	add hl, de                                         ; 2c/1b
-	ld a, $0C                                          ; 2c/2b
+	add hl, de         
+	ld a, $0C         
 	
 	.loop
 	REPT 10
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 20c/10b
+	ld [hl+], a        
+	ENDR
 
-	add hl, de                                         ; 2c/1b
-	dec c	                                           ; 1c/1b
-	jr nz, .loop                                       ; 2(+1 if taken)c/2b
-													   ; total 230c
+	add hl, de         
+	dec c	        
+	jr nz, .loop
 
 	; render bottom border
-	ld a, $12                                          ; 2c/2b		
+	ld a, $12         		
 
 	REPT 10
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 20c/10b
-	ld h, b                                            ; 1c/1b 
-                                                       ; 264 cycles
+	ld [hl+], a        
+	ENDR
+	ld h, b          
+
 	ret
 
 Render1LWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9823                              ; 3c/3b
-	ld [hl], $15                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9823
+	ld [hl], $15
+	ld de, $20
 
-	ld a, $20                                 ; 2c/2b
+	ld a, $20
 	REPT 10
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 40c/20b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $18                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 56 cycles
+	ld [hl], $18
+	ld h, b
+
 	ret
 
 Render1L1DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9823                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9823
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $20                                 ; 2c/2b
+	ld a, $20
 	REPT 10
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 40c/20b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 56 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1L2DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9863                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9863
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 6
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 24c/12b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 40 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1L3DWall:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9883                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9883
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $09                                 ; 2c/2b
+	ld a, $09
 	REPT 4
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 16c/8b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 32 cycles
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render1L1DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9844                              ; 3c/3b
-	ld [hl], $14                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9844
+	ld [hl], $14
+	ld de, $20
 
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 8
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 32c/16b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $17                              ; 3c/2b
+	ld [hl], $17
 
-	ld hl, $9865                              ; 3c/3b
-	ld [hl], $14                              ; 3c/2b
+	ld hl, $9865
+	ld [hl], $14
 
-	ld a, $1F                                 ; 2c/2b
+	ld a, $1F
 	REPT 6
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 24c/12b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $17                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-                                              ; 83 cycles
+	ld [hl], $17
+	ld h, b
+
 	ret
 
 Render1L2DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9864                              ; 3c/3b
-	ld de, $1F                                ; 3c/3b
+	ld b, h
+	ld hl, $9864
+	ld de, $1F
 
 	; top border
-	ld a, $11                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
+	ld a, $11
+	ld [hli], a
+	ld [hl], a
 
 	; render wall
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 5
-	add hl, de                                ; 2c/1b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 30c/15b total from rept
+	add hl, de
+	ld [hli], a
+	ld [hl], a
+	ENDR
 
 	; bottom border
-	add hl, de                                ; 2c/1b
-	ld a, $12                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-    ld h, b                                   ; 1c/1b
-                                              ; 54 cycles
+	add hl, de
+	ld a, $12
+	ld [hli], a
+	ld [hl], a
+    ld h, b
+
 	ret
 
 Render1L3DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9884                              ; 3c/3b
-	ld de, $1F                                ; 3c/3b
+	ld b, h
+	ld hl, $9884
+	ld de, $1F
 
 	; top border
-	ld a, $11                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
+	ld a, $11
+	ld [hli], a
+	ld [hl], a
 
 	; render wall
-	ld a, $09                                 ; 2c/2b
+	ld a, $09
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 18c/9b total from rept
+	add hl, de
+	ld [hli], a
+	ld [hl], a
+	ENDR
 
 	; bottom border
-	add hl, de                                ; 2c/1b
-	ld a, $12                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ld h, b                                   ; 1c/1b
-                                              ; 42 cycles
+	add hl, de
+	ld a, $12
+	ld [hli], a
+	ld [hl], a
+	ld h, b
+
 	ret
 
 Render2DWall:
-	ld b, h                                            ; 1c/1b
-	ld hl, $9866 ; address at start of dungeon screen  ; 3c/3b
-	ld a, $11 ; store tile value to update             ; 2c/2b
-	ld c, 5 ; number of rows to update                 ; 2c/2b
-	ld de, $1A ; store offset constant for next row    ; 3c/3b
+	ld b, h         
+	ld hl, $9866 ; address at start of dungeon screen
+	ld a, $11 ; store tile value to update
+	ld c, 5 ; number of rows to update
+	ld de, $1A ; store offset constant for next row  
 	
 	; render top border
 	REPT 6
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 12c/10b
+	ld [hl+], a        
+	ENDR
 
 	; render wall
-	add hl, de                                         ; 2c/1b
-	ld a, $0B                                          ; 2c/2b
+	add hl, de         
+	ld a, $0B         
 	
 	.loop
 	REPT 6
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 12c/10b
+	ld [hl+], a        
+	ENDR
 
-	add hl, de                                         ; 2c/1b
-	dec c	                                           ; 1c/1b
-	jr nz, .loop                                       ; 2(+1 if taken)c/2b
-													   ; total 130c
+	add hl, de         
+	dec c	        
+	jr nz, .loop
 
 	; render bottom border
-	ld a, $12                                          ; 2c/2b		
+	ld a, $12         		
 
 	REPT 6
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 12c/10b
-	ld h, b                                            ; 1c/1b 
-                                                       ; <145 cycles
+	ld [hl+], a        
+	ENDR
+	ld h, b          
+
 	ret
 
 Render1R1DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $984D                              ; 3c/3b
-	ld [hl], $1B                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $984D
+	ld [hl], $1B
+	ld de, $20
 
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 8
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 32c/16b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $19                              ; 3c/2b
+	ld [hl], $19
 
-	ld hl, $986C                              ; 3c/3b
-	ld [hl], $1B                              ; 3c/2b
+	ld hl, $986C
+	ld [hl], $1B
 
-	ld a, $0F                                 ; 2c/2b
+	ld a, $0F
 	REPT 6
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 24c/12b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	ld [hl], $19                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-                                              ; 83 cycles
+	ld [hl], $19
+	ld h, b
+
 	ret
 
 Render1R2DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $986C                              ; 3c/3b
-	ld de, $1F                                ; 3c/3b
+	ld b, h
+	ld hl, $986C
+	ld de, $1F
 
 	; top border
-	ld a, $11                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
+	ld a, $11
+	ld [hli], a
+	ld [hl], a
 
 	; render wall
-	ld a, $0B                                 ; 2c/2b
+	ld a, $0B
 	REPT 5
-	add hl, de                                ; 2c/1b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 30c/15b total from rept
+	add hl, de
+	ld [hli], a
+	ld [hl], a
+	ENDR
 
 	; bottom border
-	add hl, de                                ; 2c/1b
-	ld a, $12                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ld h, b                                   ; 1c/1b
-                                              ; 54 cycles
+	add hl, de
+	ld a, $12
+	ld [hli], a
+	ld [hl], a
+	ld h, b
+
 	ret
 
 Render1R3DWallMiddle:
-	ld b, h                                   ; 1c/1b
-	ld hl, $988C                              ; 3c/3b
-	ld de, $1F                                ; 3c/3b
+	ld b, h
+	ld hl, $988C
+	ld de, $1F
 
 	; top border
-	ld a, $11                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
+	ld a, $11
+	ld [hli], a
+	ld [hl], a
 
 	; render wall
-	ld a, $09                                 ; 2c/2b
+	ld a, $09
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 18c/9b total from rept
+	add hl, de
+	ld [hli], a
+	ld [hl], a
+	ENDR
 
 	; bottom border
-	add hl, de                                ; 2c/1b
-	ld a, $12                                 ; 2c/2b
-	ld [hli], a                               ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-    ld h, b                                   ; 1c/1b
-                                              ; 54 cycles
+	add hl, de
+	ld a, $12
+	ld [hli], a
+	ld [hl], a
+    ld h, b
+
 	ret
 
 Render1L2DWallRight:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9886                              ; 3c/3b
-	ld [hl], $13                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9886
+	ld [hl], $13
+	ld de, $20
 
-	ld a, $1E                                 ; 2c/2b
+	ld a, $1E
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 12c/6b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	add hl, de                                ; 2c/1b
-	ld [hl], $16                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 30 cycles
+	add hl, de
+	ld [hl], $16
+	ld h, b
+
 	ret
 
 Render1L3DWallRight:
-	ld b, h                                   ; 1c/1b
-	ld hl, $9886                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $9886
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $1D                                 ; 2c/2b
+	ld a, $1D
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 12c/6b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	add hl, de                                ; 2c/1b
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 30 cycles
+	add hl, de
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Render3DWall:
-	ld b, h                                            ; 1c/1b
-	ld hl, $9887 ; address at start of dungeon screen  ; 3c/3b
-	ld a, $11 ; store tile value to update             ; 2c/2b
-	ld c, 3 ; number of rows to update                 ; 2c/2b
-	ld de, $1C ; store offset constant for next row    ; 3c/3b
+	ld b, h         
+	ld hl, $9887 ; address at start of dungeon screen
+	ld a, $11 ; store tile value to update
+	ld c, 3 ; number of rows to update
+	ld de, $1C ; store offset constant for next row  
 	
 	; render top border
 	REPT 4
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 8c/4b
+	ld [hl+], a        
+	ENDR
 
 	; render wall
-	add hl, de                                         ; 2c/1b
-	ld a, $09                                          ; 2c/2b
+	add hl, de         
+	ld a, $09         
 	
 	.loop
 	REPT 4
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 8c/4b
+	ld [hl+], a        
+	ENDR
 
-	add hl, de                                         ; 2c/1b
-	dec c	                                           ; 1c/1b
-	jr nz, .loop                                       ; 2(+1 if taken)c/2b
-													   ; total 53c
+	add hl, de         
+	dec c	        
+	jr nz, .loop
+
 
 	; render bottom border
-	ld a, $12                                          ; 2c/2b		
+	ld a, $12         		
 
 	REPT 4
-	ld [hl+], a                                        ; 2c/1b
-	ENDR                                               ; total 8c/4b
-	ld h, b                                            ; 1c/1b 
-                                                       ; 66 cycles
+	ld [hl+], a        
+	ENDR
+	ld h, b          
+
 	ret
 
 Render1R2DWallLeft:
-	ld b, h                                   ; 1c/1b
-	ld hl, $988B                              ; 3c/3b
-	ld [hl], $16                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $988B
+	ld [hl], $16
+	ld de, $20
 
-	ld a, $0E                                 ; 2c/2b
+	ld a, $0E
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 12c/6b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	add hl, de                                ; 2c/1b
-	ld [hl], $13                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 30 cycles
+	add hl, de
+	ld [hl], $13
+	ld h, b
+
 	ret
 
 Render1R3DWallLeft:
-	ld b, h                                   ; 1c/1b
-	ld hl, $988B                              ; 3c/3b
-	ld [hl], $11                              ; 3c/2b
-	ld de, $20                                ; 3c/3b
+	ld b, h
+	ld hl, $988B
+	ld [hl], $11
+	ld de, $20
 
-	ld a, $0D                                 ; 2c/2b
+	ld a, $0D
 	REPT 3
-	add hl, de                                ; 2c/1b
-	ld [hl], a                                ; 2c/1b
-	ENDR                                      ; 12c/6b total from rept
+	add hl, de
+	ld [hl], a
+	ENDR
 
-	add hl, de                                ; 2c/1b
-	ld [hl], $12                              ; 3c/2b
-	ld h, b                                   ; 1c/1b
-	                                          ; 30 cycles
+	add hl, de
+	ld [hl], $12
+	ld h, b
+
 	ret
 
 Tiles: INCBIN "assets/tileset.2bpp"
