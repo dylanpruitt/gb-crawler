@@ -64,13 +64,46 @@ WaitVBlank2:
 
     ld a, [wFrameCounter]
     or a
-    jr z, CheckLeft
+    jr z, CheckUp
 
     dec a
     ld [wFrameCounter], a
     jr Main
 
-    ; First, check if the left button is pressed.
+CheckUp:
+    ld a, [wCurKeys]
+    and a, PAD_UP
+    jr z, CheckLeft
+Up:
+	ld a, $01
+	ld [wShouldRender], a
+	ld a, 30
+	ld [wFrameCounter], a
+
+	ld a, [wPlayerDirection]
+	cp a, DNORTH
+	jr nz, .west
+	ld a, [wPlayerPosition]
+	sub a, $10
+	ld [wPlayerPosition], a
+	.west
+	cp a, DWEST
+	jr nz, .south
+	ld a, [wPlayerPosition]
+	dec a
+	ld [wPlayerPosition], a
+	.south
+	cp a, DSOUTH
+	jr nz, .east
+	ld a, [wPlayerPosition]
+	add a, $10
+	ld [wPlayerPosition], a
+	.east
+	cp a, DEAST
+	jr nz, CheckLeft
+	ld a, [wPlayerPosition]
+	inc a
+	ld [wPlayerPosition], a
 CheckLeft:
     ld a, [wCurKeys]
     and a, PAD_LEFT
@@ -245,7 +278,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R3D
+	jr nc, .render1R3D
 	call Render1R2DWall
 	jr .render1D
 
@@ -256,7 +289,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1D
+	jr nc, .render1D
 	call Render1R3DWall
 
 	.render1D
@@ -266,7 +299,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L1DMiddle
+	jr nc, .render1L1DMiddle
 	call Render1DWall
 	jp .render1L
 
@@ -277,7 +310,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L2DMiddle
+	jr nc, .render1L2DMiddle
 	call Render1L1DWallMiddle
 	jr .render2D
 
@@ -288,7 +321,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L3DMiddle
+	jr nc, .render1L3DMiddle
 	call Render1L2DWallMiddle
 	jr .render2D
 
@@ -299,7 +332,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render2D
+	jr nc, .render2D
 	call Render1L3DWallMiddle
 
 	.render2D
@@ -309,7 +342,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L2DRight
+	jr nc, .render1L2DRight
 	call Render2DWall
 	jp .render1R1DMiddle
 
@@ -323,7 +356,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L3DRight
+	jr nc, .render1L3DRight
 	call Render1L2DWallRight
 	jr .render3D
 
@@ -334,7 +367,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render3D
+	jr nc, .render3D
 	call Render1L3DWallRight
 
 	.render3D
@@ -344,7 +377,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R2DLeft
+	jr nc, .render1R2DLeft
 	call Render3DWall
 
 	.render1R2DLeft
@@ -354,7 +387,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R3DLeft
+	jr nc, .render1R3DLeft
 	call Render1R2DWallLeft
 	jr .render1R1DMiddle
 
@@ -365,7 +398,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R1DMiddle
+	jr nc, .render1R1DMiddle
 	call Render1R3DWallLeft
 
 	.render1R1DMiddle
@@ -375,7 +408,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R2DMiddle
+	jr nc, .render1R2DMiddle
 	call Render1R1DWallMiddle
 	jr .render1L
 
@@ -386,7 +419,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1R3DMiddle
+	jr nc, .render1R3DMiddle
 	call Render1R2DWallMiddle
 	jr .render1L
 
@@ -397,7 +430,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L
+	jr nc, .render1L
 	call Render1R3DWallMiddle
 
 	.render1L
@@ -407,7 +440,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L1D
+	jr nc, .render1L1D
 	call Render1LWall
 	jr .end
 
@@ -418,7 +451,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L2D
+	jr nc, .render1L2D
 	call Render1L1DWall
 	jr .end
 
@@ -429,7 +462,7 @@ RenderNorthView:
     ld l, a
     ld a, [hl]
     add a, a ; Check bit 7 for solidity
-	jr nz, .render1L3D
+	jr nc, .render1L3D
 	call Render1L2DWall
 	jr .end
 
@@ -1667,8 +1700,8 @@ charmap "#", TWALL
     db "################"
     db "################"
     db "################"
-    db "################"
-    db "###  ###########"
+    db "##  ############"
+    db "## # ###########"
     db "#    ###########"
     db "### ############"
     db "##  ############"
