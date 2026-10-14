@@ -62,7 +62,7 @@ WaitVBlank2:
     call UpdateKeys
 
 CheckUp:
-    ld a, [wCurKeys]
+    ld a, [wNewKeys]
     and a, PAD_UP
     jr z, CheckLeft
 Up:
@@ -113,7 +113,7 @@ Up:
 	ld [wPlayerPosition], a
 
 CheckLeft:
-    ld a, [wCurKeys]
+    ld a, [wNewKeys]
     and a, PAD_LEFT
     jr z, CheckRight
 Left:
@@ -129,7 +129,7 @@ Left:
 
 ; Then check the right button.
 CheckRight:
-    ld a, [wCurKeys]
+    ld a, [wNewKeys]
     and a, PAD_RIGHT
     jp z, Main
 Right:
