@@ -27,14 +27,13 @@ WaitVBlank:
     ld bc, TilemapEnd - Tilemap
     call MemCopy
 
+    ; initialize game state
     ld a, $93
     ld [wPlayerPosition], a
 
     ld a, DNORTH
     ld [wPlayerDirection], a
 
-    ld a, 0
-    ld [wFrameCounter], a
     ld [wShouldRender], a
 
     call RenderDungeonView
@@ -62,14 +61,6 @@ WaitVBlank2:
     ; Check the current keys every frame and move left or right.
     call UpdateKeys
 
-    ld a, [wFrameCounter]
-    or a
-    jr z, CheckUp
-
-    dec a
-    ld [wFrameCounter], a
-    jr Main
-
 CheckUp:
     ld a, [wCurKeys]
     and a, PAD_UP
@@ -77,33 +68,50 @@ CheckUp:
 Up:
 	ld a, $01
 	ld [wShouldRender], a
-	ld a, 30
-	ld [wFrameCounter], a
 
+	; store offset player position in a
+	ld a, [wPlayerPosition]
+	ld b, a ; b is used multiple times in this function to temporarily hold the value of a
 	ld a, [wPlayerDirection]
+
 	cp a, DNORTH
 	jr nz, .west
-	ld a, [wPlayerPosition]
+	ld a, b
 	sub a, $10
-	ld [wPlayerPosition], a
+	jr .collision
+
 	.west
 	cp a, DWEST
 	jr nz, .south
-	ld a, [wPlayerPosition]
+	ld a, b
 	dec a
-	ld [wPlayerPosition], a
+	jr .collision
+
 	.south
 	cp a, DSOUTH
 	jr nz, .east
-	ld a, [wPlayerPosition]
+	ld a, b
 	add a, $10
-	ld [wPlayerPosition], a
+	jr .collision
+
 	.east
-	cp a, DEAST
-	jr nz, CheckLeft
-	ld a, [wPlayerPosition]
+	ld a, b
 	inc a
+
+	.collision
+	ld hl, DungeonMap
+	; check collision
+	ld h, HIGH(DungeonMap)
+	ld l, a
+	ld b, a ; temporarily store offset position to check collision
+	ld a, [hl]
+	add a, a
+	jr c, Main
+
+	; retrieve offset position and update
+	ld a, b
 	ld [wPlayerPosition], a
+
 CheckLeft:
     ld a, [wCurKeys]
     and a, PAD_LEFT
@@ -111,8 +119,6 @@ CheckLeft:
 Left:
 	ld a, $01
 	ld [wShouldRender], a
-	ld a, 30
-	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
 	inc a
@@ -129,8 +135,6 @@ CheckRight:
 Right:
 	ld a, $01
 	ld [wShouldRender], a
-	ld a, 30
-	ld [wFrameCounter], a
 	ld a, [wPlayerDirection]
 
 	dec a ; directions are $00-$03, corrects underflow so $00 loops back to $03
@@ -172,7 +176,7 @@ RenderDungeonView:
 
 	.end
 	xor a
-	ld [wShouldRender], a
+	ld [wShouldRender], a ; reset wShouldRender to 0
     ret
 
 ; Set all tiles in dungeon screen to blank dark gray tiles.
@@ -1666,5 +1670,4 @@ SECTION "Globals", WRAM0
 wGameState: db
 wPlayerPosition: db
 wPlayerDirection: db
-wFrameCounter: db
 wShouldRender: db
