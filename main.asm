@@ -59,6 +59,7 @@ WaitVBlank2:
     ld a, [wShouldRender]
     or a
     call nz, RenderDungeonView
+
     ; Check the current keys every frame and move left or right.
     call UpdateKeys
 

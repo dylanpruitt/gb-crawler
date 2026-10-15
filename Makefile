@@ -5,5 +5,5 @@ make:
 	rgbasm -o obj/dungeon.o src/dungeon.asm
 	rgbasm -o obj/render_dungeon.o src/render_dungeon.asm
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
-	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o
+	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o -n crawler.sym
 	rgbfix -v -p 0xFF crawler.gb
