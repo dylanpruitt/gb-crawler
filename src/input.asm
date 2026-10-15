@@ -2,8 +2,9 @@
 INCLUDE "hardware.inc"
 
 SECTION "Input Variables", WRAM0
-wCurKeys:: db
+wCurKeys: db
 wNewKeys:: db
+wRepeatCtr:: db
 
 SECTION "UpdateKeys", ROM0
 
@@ -31,6 +32,22 @@ UpdateKeys::
     ld [wNewKeys], a
     ld a, b
     ld [wCurKeys], a
+
+    ; Handle key repeats (adapted from https://github.com/daid/baba.is.gameboy/blob/fe41fa8a6a835ab3c7176826bef0e053e9b12894/input.asm#L68)
+    ld hl, wRepeatCtr
+    ld c, [hl]
+    ld [hl], 0
+    and a
+    ret z ; if nothing's currently held down, reset wRepeatCtr to 0
+    inc c ; increment wRepeatCtr, if it's <15 return early
+    ld [hl], c
+    ld a, c
+    cp 20
+    ret nz
+    xor a ; if wRepeatCtr is 20, reset to 0 and set [wCurKeys] to 0
+    ld [hl], a
+    ld [wCurKeys], a ; doing that makes wNewKeys whatever's being held now!
+
     ret
 
 .onenibble

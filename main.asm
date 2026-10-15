@@ -33,8 +33,8 @@ WaitVBlank:
 
     ld a, DNORTH
     ld [wPlayerDirection], a
-
     ld [wShouldRender], a
+    ld [wRepeatCtr], a
 
     call RenderDungeonView
 
