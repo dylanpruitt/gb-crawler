@@ -11,5 +11,11 @@ MemCopy::
 	dec bc
 	ld a, b
 	or a, c
-	jp nz, MemCopy
+	jr nz, MemCopy
+	ret
+
+ClearOAM::
+	ld [hli], a
+	dec b
+	jr nz, ClearOAM
 	ret

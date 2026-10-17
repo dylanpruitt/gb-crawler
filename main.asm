@@ -18,6 +18,11 @@ WaitVBlank:
 	ld a, 0
 	ld [rLCDC], a
 
+	ld de, GoblinSprite
+    ld hl, $8000
+    ld bc, GoblinSpriteEnd - GoblinSprite
+    call MemCopy
+
     ld de, Tiles
     ld hl, $9000
     ld bc, TilesEnd - Tiles
@@ -27,6 +32,12 @@ WaitVBlank:
     ld hl, $9800
     ld bc, TilemapEnd - Tilemap
     call MemCopy
+
+    ; clear OAM
+    xor a
+    ld b, 160
+    ld hl, STARTOF(OAM)
+    call ClearOAM
 
     ; initialize game state
     ld a, $93
@@ -44,12 +55,14 @@ WaitVBlank:
     call RenderDungeonView
 
     ; Turn the LCD on
-    ld a, LCDC_ON | LCDC_BG_ON
+    ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
     ld [rLCDC], a
 
     ; During the first (blank) frame, initialize display registers
     ld a, %11100100
     ld [rBGP], a
+    ld a, %11100100
+    ld [rOBP0], a
 
 Main:
     ld a, [rLY]
@@ -158,10 +171,7 @@ CheckA:
 	and a, PAD_A
 	jp z, Main
 HandleAPress:
-	ld de, $99C1
-	ld hl, Text.test
-	call DrawTypewriterText
-
+	call InitBattle
 	jp Main
 	
 Text:
