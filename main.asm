@@ -1,5 +1,5 @@
 INCLUDE "hardware.inc"
-INCLUDE "src/constants.inc"
+INCLUDE "src/charmap.inc"
 
 SECTION "Header", ROM0[$100]
 
@@ -32,10 +32,14 @@ WaitVBlank:
     ld a, $93
     ld [wPlayerPosition], a
 
-    ld a, DNORTH
+    ld a, 3
+    ld [wTextSpeed], a
+
+    xor a
     ld [wPlayerDirection], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
+    ld [wGameState], a
 
     call RenderDungeonView
 
@@ -133,7 +137,7 @@ Left:
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
-    jp z, Main
+    jr z, CheckA
 Right:
 	ld a, $01
 	ld [wShouldRender], a
@@ -148,6 +152,22 @@ Right:
 	ld [wPlayerDirection], a
 
     jp Main
+
+CheckA:
+	ld a, [wNewKeys]
+	and a, PAD_A
+	jp z, Main
+HandleAPress:
+	ld de, $99C1
+	ld hl, Text.test
+	call DrawTypewriterText
+
+	jp Main
+	
+Text:
+	setcharmap main
+	.test db "goblin draws near!", 255
+
 
 Tiles: INCBIN "assets/tileset.2bpp"
 TilesEnd:

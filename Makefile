@@ -4,6 +4,8 @@ make:
 	rgbasm -o obj/utils.o src/utils.asm
 	rgbasm -o obj/dungeon.o src/dungeon.asm
 	rgbasm -o obj/render_dungeon.o src/render_dungeon.asm
+	rgbasm -o obj/text_utils.o src/text_utils.asm
+	rgbasm -o obj/vblank_utils.o src/vblank_utils.asm
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
-	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o -n crawler.sym
+	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o -n crawler.sym
 	rgbfix -v -p 0xFF crawler.gb
