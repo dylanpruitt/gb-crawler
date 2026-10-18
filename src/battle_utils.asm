@@ -3,11 +3,22 @@ INCLUDE "src/charmap.inc"
 SECTION "Battle Variables", WRAM0
 
 wEnemy::
-	.hp db
-	.atk db
-	.def db
-	.xp db
-	.gold db
+	.hp:: db
+	.atk:: db
+	.def:: db
+	.xp:: db
+	.gold:: db
+
+wPlayer::
+	.hp:: db
+	.atk:: db
+	.def:: db
+	.xp:: db
+	.gold:: db
+	.level:: db
+
+wCursor:: db
+wTest:: dw
 
 SECTION "Battle Utils", ROM0
 
@@ -84,3 +95,4 @@ ret
 BattleText::
 	setcharmap main
 	.intro:: db "goblin draws near!", 255
+	.hp:: db "hp #", 255
