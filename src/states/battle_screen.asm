@@ -5,12 +5,63 @@ SECTION "Battle Logic", ROM0
 InitBattle::
 	call DrawEnemySprite
 
-	ld de, $99C1
-	ld hl, BattleText.intro
+	ld de, BattleText.intro
+	ld hl, $99C1
 	call DrawTypewriterText
+
+	xor a
+	ld [wCursor], a
+
+	call InitEnemy
+
+	ld a, 8
+	ld [wPlayer.hp], a
+
+	call WaitForAPress
+
+	ld de, BattleText.hp
+	ld hl, $99C1
+	call DrawTypewriterText
+
 	ret
 
-DrawEnemySprite::
+GetCommand:
+	call ClearBottomUI
+
+	ld a, [rLY]
+    cp 144
+    jr c, GetCommand
+
+    call UpdateKeys
+
+CheckUp:
+    ld a, [wNewKeys]
+    and a, PAD_UP
+    jr z, CheckDown
+Up:
+	jr GetCommand
+
+CheckDown:
+	ld a, [wNewKeys]
+    and a, PAD_DOWN
+    jr z, GetCommand
+Down:
+	jr GetCommand
+
+WaitForAPress:
+	ld a, [rLY]
+    cp 144
+    jr c, WaitForAPress
+
+    call UpdateKeys
+
+    ld a, [wNewKeys]
+    and a, PAD_A
+    jr z, WaitForAPress
+
+    ret
+
+DrawEnemySprite:
 	ld hl, STARTOF(OAM)
 	ld a, 72 + 16 ; Y
 	ld [hli], a

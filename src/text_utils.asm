@@ -4,87 +4,117 @@ INCLUDE "src/charmap.inc"
 SECTION "Text Variables", WRAM0
 
 wTextSpeed:: db ; how many frames to wait before adding another letter to typewriter text
-wFormatResult: ds 8
 
 SECTION "Text Logic", ROM0
 
-; Draw typewriter text to the screen.
-; @param de: tilemap address to write to
-; @param hl: memory address of text to write - text should end in 255 (used as end of string char)
+; Draw typewriter text to the screen. Handles format control characters.
+; @param de: source string
+; @param hl: address to write to (doesn't access VRAM safely)
 DrawTypewriterText::
 	call ClearBottomUI
-
-	.loop
+.loop
 	ld a, [wTextSpeed]
 	ld [wVBlankCount], a
 
 	call WaitForVBlankLoop
 
-	ld a, [hl]
+	ld a, [de]
+	inc de
+	; $00-7F are regular characters, $80-FF are control characters.
+    add a, a ; Check bit 7.
+    jr c, .controlChar
+    rra ; Put it back into place.
+    ld [hli], a ; ...and write it.
+    jr .loop
 
-	cp FMT_CONTROL_CHAR
-	call z, DrawFormattedVariable
+.controlChar
+    call HandleControlChar
+    jr .loop
 
-	; return if reached end of string character (255)
-	cp 255
+; Draw text to tilemap all at once. Handles format control characters.
+; @param de: Source string.
+;        hl: Where to write it to (does not access VRAM safely!)
+DrawText::
+.loop
+    ld a, [de]
+    inc de
+    ; $00-7F are regular characters, $80-FF are control characters.
+    add a, a ; Check bit 7.
+    jr c, .controlChar
+    rra ; Put it back into place.
+    ld [hli], a ; ...and write it.
+    jr .loop
+
+.controlChar
+    call HandleControlChar
+    jr .loop
+
+HandleControlChar:
+    push hl ; Save dest ptr.
+    ; Compute pointer to the control char's handler function.
+    add a, LOW(.handlers)
+    ld l, a
+    adc a, HIGH(.handlers)
+    sub l
+    ld h, a
+    ; Jump to it.
+    ld a, [hli]
+    ld h, [hl]
+    ld l, a
+    jp hl
+
+; pointers to functions handling format control characters
+.handlers
+    dw EndString           ; `charmap "<END>", $80`
+    dw PrintTwoDigitNumber ; `charmap "<NUM>", $81`
+    dw PrintString         ; `charmap "<STR>", $82`
+
+EndString:
+    pop hl ; Dest pointer.
+    pop af ; We do not want to return to `DrawText`.
+    ret
+
+PrintTwoDigitNumber:
+    ; Read the address of the number to print.
+    ld a, [de]
+    inc de
+    ld l, a
+    ld a, [de]
+    inc de
+    ld h, a
+    ; Read it.
+    ld a, [hl]
+    ld b, a ; Saving for later...
+    pop hl ; Dest pointer.
+    swap a ; Put the upper digit in the lower nibble for printing.
+    call .printDigit
+    ld a, b ; And now, get back the original lower nibble...
+    ; ...and fall through.
+.printDigit
+    and $0F
+    add a, '0'
+    ld [hli], a
+    ret
+
+PrintString:
+	; Read the address of the string to print.
+	ld a, [de]
+    inc de
+    ld c, a
+    ld a, [de]
+    inc de
+    ld b, a
+
+	pop hl ; dest pointer
+.loop
+	; Read it.
+    ld a, [bc]
+    cp END_STRING_CHAR
 	ret z
 
-	ld a, [hli]
-	ld [de], a
-
-	inc de
-
+	ld [hli], a
+	inc bc
 	jr .loop
-
-BattleText::
-	.hp:: db "hp #", 255 ; # is control char for formatting
-
-; Draw formatted variable to the screen.
-; @param de: tilemap address to write to
-DrawFormattedVariable:
-	ld bc, wFormatResult
-	REPT 8                ; I made wFormatResult 8 bytes long so
-		ld a, [bc]        ; it can store numbers/small strings
-
-		cp 255            ; once function hits EOL char, stop
-		jr z, .end
-
-		ld [de], a
-
-		inc c
-		inc de
-	ENDR
-
-	.end
-	inc hl ; hl tracks where to write text to in my main
-		   ; function drawing text - this prevents it from
-		   ; drawing the format control character
-	ret
-
-
-; Stores string value of 2-digit BCD number in wFormatResult.
-; @param bc: memory address of BCD number
-VariableStringFormat::
-	ld a, [bc]
-	ld hl, wFormatResult
-
-	and %11110000      ; get first digit, if it's 0 don't draw it
-	swap a
-
-	cp 0
-	jr z, .digit2
-	add DIGIT_OFFSET
-	ld [hli], a
-
-	.digit2            ; get second digit and draw
-	ld a, [bc]
-	and %00001111
-	add DIGIT_OFFSET
-	ld [hli], a
-	ld [hl], 255       ; add EOL char
-
-	ret
-
 
 ; Clears bottom UI tilemap. Modifies a/bc.
 ClearBottomUI::

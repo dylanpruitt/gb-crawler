@@ -8,6 +8,7 @@ wEnemy::
 	.def:: db
 	.xp:: db
 	.gold:: db
+	.name:: ds 8
 
 wPlayer::
 	.hp:: db
@@ -21,6 +22,8 @@ wCursor:: db
 wTest:: dw
 
 SECTION "Battle Utils", ROM0
+
+Goblin: db "goblin", "<END>"
 
 GoblinSprite:: INCBIN "assets/goblin.2bpp"
 GoblinSpriteEnd::
@@ -45,6 +48,7 @@ inc hl
 ld [hl], 1 ; XP
 inc hl
 ld [hl], 3 ; GOLD
+inc hl
 ret
 
 .brute
@@ -94,5 +98,11 @@ ret
 
 BattleText::
 	setcharmap main
-	.intro:: db "goblin draws near!", 255
-	.hp:: db "hp #", 255
+	.intro::
+		db "<STR>"
+		dw Goblin
+		db " draws near!"
+		db "<END>"
+	.hp:: db "hp <NUM>"
+		 dw wPlayer.hp
+		 db "<END>"
