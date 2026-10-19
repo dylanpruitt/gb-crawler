@@ -12,6 +12,7 @@ wEnemy::
 
 wPlayer::
 	.hp:: db
+	.maxHP:: db
 	.atk:: db
 	.def:: db
 	.xp:: db
@@ -103,6 +104,11 @@ BattleText::
 		dw Goblin
 		db " draws near!"
 		db "<END>"
-	.hp:: db "hp <NUM>"
-		 dw wPlayer.hp
-		 db "<END>"
+	.hp::
+		db "hp <NUM>"
+		dw wPlayer.hp
+		db "<END>"
+	.uiCmd:: db "cmd", "<END>"
+	.uiAttack:: db "attack", "<END>"
+	.uiDefend:: db "defend", "<END>"
+	.uiItem:: db "item", "<END>"

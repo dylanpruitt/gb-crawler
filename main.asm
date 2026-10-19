@@ -23,6 +23,11 @@ WaitVBlank:
     ld bc, GoblinSpriteEnd - GoblinSprite
     call MemCopy
 
+    ld de, CursorSprite
+    ld hl, $8000 + GoblinSpriteEnd - GoblinSprite
+    ld bc, CursorSpriteEnd - CursorSprite
+    call MemCopy
+
     ld de, Tiles
     ld hl, $9000
     ld bc, TilesEnd - Tiles
@@ -181,6 +186,9 @@ Text:
 
 Tiles: INCBIN "assets/tileset.2bpp"
 TilesEnd:
+
+CursorSprite: INCBIN "assets/cursor.2bpp"
+CursorSpriteEnd:
 
 Tilemap:
 	DB $00, $00, $08, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $0A, $04, $00, $00, $00, $00, 0,0,0,0,0,0,0,0,0,0,0,0
