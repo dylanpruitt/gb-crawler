@@ -27,42 +27,6 @@ InitBattle::
 
 	ret
 
-GetCommand:
-	call ClearBottomUI
-
-	ld a, [rLY]
-    cp 144
-    jr c, GetCommand
-
-    call UpdateKeys
-
-CheckUp:
-    ld a, [wNewKeys]
-    and a, PAD_UP
-    jr z, CheckDown
-Up:
-	jr GetCommand
-
-CheckDown:
-	ld a, [wNewKeys]
-    and a, PAD_DOWN
-    jr z, GetCommand
-Down:
-	jr GetCommand
-
-WaitForAPress:
-	ld a, [rLY]
-    cp 144
-    jr c, WaitForAPress
-
-    call UpdateKeys
-
-    ld a, [wNewKeys]
-    and a, PAD_A
-    jr z, WaitForAPress
-
-    ret
-
 InitCommandPhase:
 	; ui
 	ld hl, $99A7
@@ -99,7 +63,11 @@ InitCommandPhase:
 CommandPhase:
 	ld a, [rLY]
     cp 144
-    jr c, CommandPhase
+    jr nc, CommandPhase
+CmdWaitForVBlank:
+	ld a, [rLY]
+    cp 144
+    jr c, CmdWaitForVBlank
 
     call UpdateKeys
 
