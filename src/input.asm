@@ -8,6 +8,20 @@ wRepeatCtr:: db
 
 SECTION "UpdateKeys", ROM0
 
+; Waits for player to press A button during VBlank phase, then returns.
+WaitForAPress::
+    ld a, [rLY]
+    cp 144
+    jr c, WaitForAPress
+
+    call UpdateKeys
+
+    ld a, [wNewKeys]
+    and a, PAD_A
+    jr z, WaitForAPress
+
+    ret
+
 UpdateKeys::
     ; Poll half the controller
     ld a, JOYP_GET_BUTTONS
@@ -39,7 +53,7 @@ UpdateKeys::
     ld [hl], 0
     and a
     ret z ; if nothing's currently held down, reset wRepeatCtr to 0
-    inc c ; increment wRepeatCtr, if it's <15 return early
+    inc c ; increment wRepeatCtr, if it's <20 return early
     ld [hl], c
     ld a, c
     cp 20
