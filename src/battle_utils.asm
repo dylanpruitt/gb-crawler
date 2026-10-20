@@ -32,69 +32,40 @@ GoblinSpriteEnd::
 BruteSprite:: INCBIN "assets/goblin.2bpp"
 BruteSpriteEnd::
 
+MACRO enemy
+	ld hl, wEnemy.hp
+	ld [hl], \1 ; HP
+	inc hl
+	ld [hl], \2 ; ATK
+	inc hl
+	ld [hl], \3 ; DEF
+	inc hl
+	ld [hl], \4 ; XP
+	inc hl
+	ld [hl], \5 ; GOLD
+	inc hl
+ENDM
+
 ; Initializes enemy state. Uses hl to set wEnemy stats.
 ; @param a: enemy ID
 InitEnemy::
-
+; enemy macro params: HP, atk, def, xp, gold
 cp 0
-jr nz, .brute
-
-ld hl, wEnemy.hp
-ld [hl], 2 ; HP
-inc hl
-ld [hl], 1 ; ATK
-inc hl
-ld [hl], 0 ; DEF
-inc hl
-ld [hl], 1 ; XP
-inc hl
-ld [hl], 3 ; GOLD
-inc hl
+jr nz, .enemy2
+enemy 2, 1, 0, 1, 3
 ret
-
-.brute
+.enemy2
 cp 1
 jr nz, .enemy3
-
-ld hl, wEnemy.hp
-ld [hl], 5 ; HP
-inc hl
-ld [hl], 3 ; ATK
-inc hl
-ld [hl], 1 ; DEF
-inc hl
-ld [hl], 3 ; XP
-inc hl
-ld [hl], 7 ; GOLD
+enemy 5, 3, 1, 3, 7
 ret
-
 .enemy3
 cp 2
 jr nz, .enemy4
-
-ld hl, wEnemy.hp
-ld [hl], 2 ; HP
-inc hl
-ld [hl], 1 ; ATK
-inc hl
-ld [hl], 0 ; DEF
-inc hl
-ld [hl], 1 ; XP
-inc hl
-ld [hl], 3 ; GOLD
+enemy 2, 1, 0, 1, 3
 ret
-
 .enemy4
-ld hl, wEnemy.hp
-ld [hl], 2 ; HP
-inc hl
-ld [hl], 1 ; ATK
-inc hl
-ld [hl], 0 ; DEF
-inc hl
-ld [hl], 1 ; XP
-inc hl
-ld [hl], 3 ; GOLD
+enemy 2, 1, 0, 1, 3
 ret
 
 BattleText::
