@@ -158,6 +158,7 @@ ComputeTilesToRender:
     ld [de], a
     ld a, l
     sub a, $20
+    ld l, a
     inc e
     ld a, [hl]
     ld [de], a
@@ -272,6 +273,7 @@ ComputeTilesToRender:
     ld [de], a
     ld a, l
     add a, $20
+    ld l, a
     inc e
     ld a, [hl]
     ld [de], a
