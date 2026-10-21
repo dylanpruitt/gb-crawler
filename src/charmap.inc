@@ -4,6 +4,7 @@ DEF DIGIT_OFFSET EQU $3B
 DEF END_STRING_CHAR EQU $80
 DEF NUMBER_FMT_CHAR EQU $81
 DEF STRING_FMT_CHAR EQU $82
+DEF NEWLINE_FMT_CHAR EQU $83
 
 ; stores dungeon tile values
 newcharmap Dungeon
@@ -54,3 +55,4 @@ charmap "!", $47
 charmap "<END>", END_STRING_CHAR
 charmap "<NUM>", NUMBER_FMT_CHAR
 charmap "<STR>", STRING_FMT_CHAR
+charmap "<LINE>", NEWLINE_FMT_CHAR

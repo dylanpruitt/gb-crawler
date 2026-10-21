@@ -68,6 +68,7 @@ HandleControlChar:
     dw EndString           ; `charmap "<END>", $80`
     dw PrintTwoDigitNumber ; `charmap "<NUM>", $81`
     dw PrintString         ; `charmap "<STR>", $82`
+    dw Newline             ; `charmap "<LINE>", $83`
 
 EndString:
     pop hl ; Dest pointer.
@@ -116,11 +117,34 @@ PrintString:
 	inc bc
 	jr .loop
 
+; Moves hl to a new line when drawing text.
+; Implementation feels hacky...could probably improve this somehow.
+Newline:
+    pop hl
+    ld a, l
+    cp $E1
+    jr nc, .row2
+    ld hl, $99E1
+    ret
+    .row2
+    ld a, h
+    cp $9A
+    ret nc
+    ld hl, $9A01
+    ret
+
 ; Clears bottom UI tilemap. Modifies a/bc.
 ClearBottomUI::
-	ld bc, $99C1 ; address at start of dungeon screen
-	ld a, $00 ; store tile value to update
+	ld bc, $99A1 ; address at start of dungeon screen
+	ld a, $02 ; store tile value to update
 
+    REPT 10
+        ld [bc], a
+        inc bc
+    ENDR
+
+    ld bc, $99C1
+    xor a
 	REPT 18
 		ld [bc], a
 		inc bc
@@ -137,5 +161,9 @@ ClearBottomUI::
 		ld [bc], a
 		inc bc
 	ENDR
+
+    ld bc, $9A27
+    ld a, $06
+    ld [bc], a
 
 	ret
