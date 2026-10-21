@@ -2,6 +2,56 @@ INCLUDE "hardware.inc"
 
 SECTION "Battle Logic", ROM0
 
+
+; battle flow
+	; init
+		; init enemy
+		; draw intro text (X draws near!)
+	; draw command UI
+		; set cursor to 0
+	; command phase loop
+		; listen for up/down -> move cursor
+		; listen for A -> select
+			; attack
+			; defend
+			; items
+	; attack
+		; set skill ptr to attack
+		; go to battle phase
+	; defend
+		; set skill ptr to defend
+		; go to battle phase
+	; items
+		; check len items
+			; if no items -> display "you have no items!", listen for A, then go to draw command UI
+			; else display up to 4 items
+				; listen for up/down/left/right -> move cursor
+				; listen for A -> select item (validate it exists) as skill ptr, go to battle phase
+				; listen for B -> go to draw command UI + set cursor to 2
+	; battle phase
+		; hide cursor
+		; fire skill ptr function for player
+			; if attack, attack enemy + print damage
+				; should missing be a thing? like a 1/16 chance?
+			; if defend, set defending
+			; if items, do that logic (herbs heal, etc.)
+		; pick skill ptr function for enemy
+		; fire skill ptr function for enemy
+		; if player hp <= 0 (need to cap low at 0 for damage in attacks) go to game over phase
+		; if enemy hp <= 0 go to win phase
+		; else go to draw command UI
+	; game over phase
+		; display game over message
+		; go back to title screen (can do EntryPoint for now I guess?)
+	; win phase
+		; display win message
+		; get xp (and display how much player got)
+		; get gold (and display how much player got)
+		; level up - if xp > amt then increase level/hp/atk
+		; remove enemy sprite
+			; flash transition out?
+
+
 InitBattle::
 	call DrawEnemySprite
 
@@ -27,7 +77,7 @@ InitBattle::
 
 	ret
 
-InitCommandPhase:
+InitCommandPhase: ; TODO update with better name - this is actually just setting UI for the cmd menu...
 	; ui
 	ld hl, $99A7
 	ld [hl], $01
@@ -107,15 +157,86 @@ CmdDown:
 
 CheckAPress:
 	ld a, [wNewKeys]
-    and a, PAD_DOWN
+    and a, PAD_A
     jr z, CommandPhase
 HandleAPress:
 	ld a, [wCursor]
+	cp 0
+	jr z, CombatPhase
 	cp 2
-	jr z, CommandPhase
-	inc a
-	ld [wCursor], a
+	jr z, PickingItem
 	jr CommandPhase
+
+PickingItem:
+	call HideCursor
+	call ClearBottomUI
+	ld de, BattleText.uiNoItems
+	ld hl, $99C1
+	call DrawTypewriterText
+
+	call WaitForAPress
+
+	call ClearBottomUI
+	jp InitCommandPhase
+
+CombatPhase:
+	; attack enemy
+	ld a, 1
+	ld [wDamage], a
+	ld b, a
+	ld a, [wEnemy.hp]
+	sub b
+	ld [wEnemy.hp], a
+
+	call HideCursor
+
+	ld de, BattleText.enemyDamage
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	; TODO enemy phase
+
+CheckPlayerDied:
+	ld a, [wPlayer.hp]
+	cp 0
+	jr nz, CheckEnemyDied
+
+	ld de, BattleText.gameOver
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	jp EntryPoint ; TODO replace with title screen
+CheckEnemyDied:
+	ld a, [wEnemy.hp]
+	cp 0
+	jp nz, InitCommandPhase
+
+	ld de, BattleText.won
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	; get XP/gold
+	; display XP/gold gained
+
+	; level up logic
+
+	; remove enemy object/cursor (TODO: transition out)
+	ld hl, STARTOF(OAM)
+	REPT 16
+		xor a
+		ld [hli], a
+		ld [hl], a
+		ld a, l
+		add 3
+		ld l, a
+	ENDR
+	jp Main
 
 DrawCursor:
 	ld hl, STARTOF(OAM) + 64
@@ -127,6 +248,14 @@ DrawCursor:
 	ld [hli], a 
 	xor a
 	ld [hli], a ; attributes
+	ret
+
+HideCursor:
+	ld hl, STARTOF(OAM) + 64
+	xor a
+	ld [hli], a
+	ld [hl], a
+	ret
 
 DrawEnemySprite:
 	ld hl, STARTOF(OAM)

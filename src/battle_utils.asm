@@ -19,6 +19,7 @@ wPlayer::
 	.gold:: db
 	.level:: db
 
+wDamage:: db
 wCursor:: db
 wTest:: dw
 
@@ -32,6 +33,7 @@ GoblinSpriteEnd::
 BruteSprite:: INCBIN "assets/goblin.2bpp"
 BruteSpriteEnd::
 
+; Macro for initializing enemy stats.
 MACRO enemy
 	ld hl, wEnemy.hp
 	ld [hl], \1 ; HP
@@ -83,3 +85,18 @@ BattleText::
 	.uiAttack:: db "attack", "<END>"
 	.uiDefend:: db "defend", "<END>"
 	.uiItem:: db "item", "<END>"
+	.uiNoItems:: db "no items in bag!", "<END>"
+	.enemyDamage::
+		db "<STR>"
+		dw Goblin
+		db " took <NUM>"
+		dw wDamage
+		db "<LINE>"
+		db " damage!"
+		db "<END>"
+	.won::
+		db "you won the"
+		db "<LINE>"
+		db " battle!"
+		db "<END>"
+	.gameOver:: db "you wiped out...", "<END>"

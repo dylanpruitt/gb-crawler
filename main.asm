@@ -7,7 +7,7 @@ SECTION "Header", ROM0[$100]
 
 	ds $150 - @, 0 ; make room for header
 
-EntryPoint:
+EntryPoint::
 	; Do not turn the LCD off outside of VBlank
 WaitVBlank:
 	ld a, [rLY]
@@ -69,7 +69,7 @@ WaitVBlank:
     ld a, %11100100
     ld [rOBP0], a
 
-Main:
+Main::
     ld a, [rLY]
     cp 144
     jr nc, Main
