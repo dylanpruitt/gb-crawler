@@ -8,7 +8,6 @@ SECTION "Render Logic", ROM0
 ; Updates the dungeon screen, rendering dungeon based on what direction the player is looking.
 RenderDungeonView::
 	call ClearBackground
-	call ComputeTilesToRender
 	call RenderDungeon
 
 	xor a
@@ -39,7 +38,7 @@ ClearBackground:
 ; 3 4 5 -- 2 tiles out from player
 ; 6 7 8 -- 1 tile out from player
 ; 9 X A -- left/right of player, 'X' represents player position
-ComputeTilesToRender:
+ComputeTilesToRender::
 	assert LOW(DungeonMap) == 0, "DungeonMap must be aligned for fast access!"
     ld h, HIGH(DungeonMap)
     ld de, wTilesToRender

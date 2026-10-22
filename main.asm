@@ -57,6 +57,7 @@ WaitVBlank:
     ld [wRepeatCtr], a
     ld [wGameState], a
 
+    call ComputeTilesToRender
     call RenderDungeonView
 
     ; Turn the LCD on
@@ -70,9 +71,14 @@ WaitVBlank:
     ld [rOBP0], a
 
 Main::
+	ld a, [wShouldRender]
+    or a
+	call nz, ComputeTilesToRender
+
+	.wait
     ld a, [rLY]
     cp 144
-    jr nc, Main
+    jr nc, .wait
 WaitVBlank2:
     ld a, [rLY]
     cp 144
