@@ -94,6 +94,17 @@ BattleText::
 		db "<LINE>"
 		db " damage!"
 		db "<END>"
+	.enemyAttacks::
+		db "<STR>"
+		dw Goblin
+		db " attacks!"
+		db "<END>"
+	.playerDamage::
+		db "you took <NUM>"
+		dw wDamage
+		db "<LINE>"
+		db " damage!"
+		db "<END>"
 	.won::
 		db "you won the"
 		db "<LINE>"

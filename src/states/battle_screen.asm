@@ -180,6 +180,8 @@ PickingItem:
 	jp InitCommandPhase
 
 CombatPhase:
+	; text for you attacking enemy
+
 	; attack enemy
 	ld a, 1
 	ld [wDamage], a
@@ -196,24 +198,12 @@ CombatPhase:
 	call WaitForAPress
 	call ClearBottomUI
 
-	; TODO enemy phase
-
-CheckPlayerDied:
-	ld a, [wPlayer.hp]
-	cp 0
-	jr nz, CheckEnemyDied
-
-	ld de, BattleText.gameOver
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	jp EntryPoint ; TODO replace with title screen
 CheckEnemyDied:
 	ld a, [wEnemy.hp]
 	cp 0
-	jp nz, InitCommandPhase
+	jp nz, EnemyAttack
+
+	call FlashOutEnemy
 
 	ld de, BattleText.won
 	ld hl, $99C1
@@ -225,18 +215,42 @@ CheckEnemyDied:
 	; display XP/gold gained
 
 	; level up logic
-
-	; remove enemy object/cursor (TODO: transition out)
-	ld hl, STARTOF(OAM)
-	REPT 16
-		xor a
-		ld [hli], a
-		ld [hl], a
-		ld a, l
-		add 3
-		ld l, a
-	ENDR
+	
 	jp Main
+
+EnemyAttack:
+	ld de, BattleText.enemyAttacks
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	; enemy attacks
+	ld a, 1
+	ld [wDamage], a
+	ld b, a
+	ld a, [wPlayer.hp]
+	sub b
+	ld [wPlayer.hp], a
+
+	ld de, BattleText.playerDamage
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+CheckPlayerDied:
+	ld a, [wPlayer.hp]
+	cp 0
+	jp nz, InitCommandPhase
+
+	ld de, BattleText.gameOver
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	jp EntryPoint ; TODO replace with title screen
 
 DrawCursor:
 	ld hl, STARTOF(OAM) + 64
@@ -412,3 +426,43 @@ DrawEnemySprite:
     ld [rOBP0], a
 
 	ret
+
+FlashOutEnemy:
+	ld a, %11111100
+    ld [rOBP0], a
+
+    ld a, 4
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
+
+    ld a, %11100100
+    ld [rOBP0], a
+
+    ld a, 4
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
+
+    ld a, %01000000
+    ld [rOBP0], a
+
+    ld a, 4
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
+
+    ld a, %00000000
+    ld [rOBP0], a
+
+    ld hl, STARTOF(OAM)
+	REPT 16
+		xor a
+		ld [hli], a
+		ld [hl], a
+		ld a, l
+		add 3
+		ld l, a
+	ENDR
+
+    ld a, %11100100
+    ld [rOBP0], a
+
+    ret
