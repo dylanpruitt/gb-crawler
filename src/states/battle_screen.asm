@@ -4,11 +4,6 @@ SECTION "Battle Logic", ROM0
 
 
 ; battle flow
-	; init
-		; init enemy
-		; draw intro text (X draws near!)
-	; draw command UI
-		; set cursor to 0
 	; command phase loop
 		; listen for up/down -> move cursor
 		; listen for A -> select
@@ -21,7 +16,7 @@ SECTION "Battle Logic", ROM0
 	; defend
 		; set skill ptr to defend
 		; go to battle phase
-	; items
+	; items (TODO)
 		; check len items
 			; if no items -> display "you have no items!", listen for A, then go to draw command UI
 			; else display up to 4 items
@@ -69,16 +64,14 @@ InitBattle::
 
 	call WaitForAPress
 
-	ld de, BattleText.hp
-	ld hl, $99C1
-	call DrawTypewriterText
-
-	call InitCommandPhase
-
-	ret
-
 InitCommandPhase: ; TODO update with better name - this is actually just setting UI for the cmd menu...
 	; ui
+
+    call ClearBottomUI
+	ld de, BattleText.hp
+	ld hl, $99C1
+	call DrawText
+
 	ld hl, $99A7
 	ld [hl], $01
 	ld hl, $99C7
@@ -215,6 +208,9 @@ CheckEnemyDied:
 	; display XP/gold gained
 
 	; level up logic
+
+	ld a, 10
+	ld [wStepsUntilBattle], a
 	
 	jp Main
 

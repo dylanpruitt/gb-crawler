@@ -48,6 +48,9 @@ WaitVBlank:
     ld a, $93
     ld [wPlayerPosition], a
 
+    ld a, 10
+	ld [wStepsUntilBattle], a
+
     ld a, 3
     ld [wTextSpeed], a
 
@@ -138,6 +141,13 @@ Up:
 	add a, a
 	jr c, Main
 
+	ld a, [wStepsUntilBattle]
+	cp 0
+	jp z, InitBattle
+
+	dec a
+	ld [wStepsUntilBattle], a
+
 	; retrieve offset position and update
 	ld a, b
 	ld [wPlayerPosition], a
@@ -161,7 +171,7 @@ Left:
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
-    jr z, CheckA
+    jp z, Main
 Right:
 	ld a, $01
 	ld [wShouldRender], a
@@ -176,14 +186,6 @@ Right:
 	ld [wPlayerDirection], a
 
     jp Main
-
-CheckA:
-	ld a, [wNewKeys]
-	and a, PAD_A
-	jp z, Main
-HandleAPress:
-	call InitBattle
-	jp Main
 	
 Text:
 	setcharmap main
