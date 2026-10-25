@@ -21,7 +21,7 @@ wPlayer::
 
 wDamage:: db
 wCursor:: db
-wTest:: dw
+wDefending:: db
 
 SECTION "Battle Utils", ROM0
 
@@ -103,6 +103,9 @@ BattleText::
 		dw wDamage
 		db "<LINE>"
 		db " damage!"
+		db "<END>"
+	.defending::
+		db "you defend!"
 		db "<END>"
 	.enemyAttacks::
 		db "<STR>"

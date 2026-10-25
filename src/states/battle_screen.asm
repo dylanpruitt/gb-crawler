@@ -89,8 +89,9 @@ InitCommandPhase: ; TODO update with better name - this is actually just setting
 	ld hl, $9A09
 	call DrawText
 
-	; init cursor
 	xor a
+	ld [wDefending], a
+	; init cursor
 	ld [wCursor], a
 	call DrawCursor
 CommandPhase:
@@ -145,7 +146,9 @@ CheckAPress:
 HandleAPress:
 	ld a, [wCursor]
 	cp 0
-	jr z, CombatPhase
+	jp z, PlayerAttack
+	cp 1
+	jp z, PlayerDefend
 	cp 2
 	jr z, PickingItem
 	jr CommandPhase
@@ -162,24 +165,36 @@ PickingItem:
 	call ClearBottomUI
 	jp InitCommandPhase
 
-CombatPhase:
-	; text for you attacking enemy
+PlayerAttack:
+	call HideCursor
 
-	; attack enemy
-	ld a, 1
-	ld [wDamage], a
+	ld a, [wPlayer.atk]
 	ld b, a
 	ld a, [wEnemy.hp]
-	sub b
+	call LowBoundSub ; subtract player attack from enemy HP
 	ld [wEnemy.hp], a
-
-	call HideCursor
+	ld a, b
+	ld [wDamage], a
 
 	ld de, BattleText.enemyDamage
 	ld hl, $99C1
 	call DrawTypewriterText
 	call WaitForAPress
 	call ClearBottomUI
+	jr CheckEnemyDied
+
+PlayerDefend:
+	call HideCursor
+
+	ld a, 1
+	ld [wDefending], a
+
+	ld de, BattleText.defending
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+	jr EnemyAttack
 
 CheckEnemyDied:
 	ld a, [wEnemy.hp]
@@ -236,12 +251,19 @@ EnemyAttack:
 	call ClearBottomUI
 
 	; enemy attacks
-	ld a, 1
-	ld [wDamage], a
+	ld a, [wEnemy.atk]
 	ld b, a
+	ld a, [wDefending]
+	cp 1
+	jr nz, .attack
+	srl b
+
+	.attack
 	ld a, [wPlayer.hp]
-	sub b
+	call LowBoundSub ; subtract player attack from enemy HP
 	ld [wPlayer.hp], a
+	ld a, b
+	ld [wDamage], a
 
 	ld de, BattleText.playerDamage
 	ld hl, $99C1

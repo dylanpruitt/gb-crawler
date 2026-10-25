@@ -64,6 +64,7 @@ WaitVBlank:
 
     inc a
     ld [wPlayer.level], a
+    ld [wPlayer.atk], a
 
     ld a, 8
 	ld [wPlayer.hp], a
