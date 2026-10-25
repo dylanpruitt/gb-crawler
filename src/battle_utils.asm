@@ -23,6 +23,8 @@ wDamage:: db
 wCursor:: db
 wDefending:: db
 
+wInventory:: ds 8 ; can hold 4 different items - byte 1 is item index, byte 2 is item count
+
 SECTION "Battle Utils", ROM0
 
 Goblin: db "goblin", "<END>"
@@ -47,6 +49,24 @@ MACRO enemy
 	ld [hl], \5 ; GOLD
 	inc hl
 ENDM
+
+InitInventory::
+	ld hl, wInventory
+	ld a, IHERB ; add 1 herb
+	ld [hli], a
+	ld a, $04
+	ld [hli], a
+	ld a, IREPEL ; add 1 repel
+	ld [hli], a
+	ld a, $01
+	ld [hli], a
+	ld a, INONE ; no item in this space
+	ld [hli], a
+	ld [hli], a
+	ld a, IBOMB ; add 1 bomb
+	ld [hli], a
+	ld a, $01
+	ld [hli], a
 
 ; Initializes enemy state. Uses hl to set wEnemy stats.
 ; @param a: enemy ID
@@ -74,6 +94,34 @@ XPToNext:: db $00, $05, $20, $45, $80
 
 BattleText::
 	setcharmap main
+	.item1::
+		db "<NUM>"
+		dw wInventory
+		db " x"
+		db "<NUM>"
+		dw wInventory+1
+		db "<END>"
+	.item2::
+		db "<NUM>"
+		dw wInventory+2
+		db " x"
+		db "<NUM>"
+		dw wInventory+3
+		db "<END>"
+	.item3::
+		db "<NUM>"
+		dw wInventory+4
+		db " x"
+		db "<NUM>"
+		dw wInventory+5
+		db "<END>"
+	.item4::
+		db "<NUM>"
+		dw wInventory+6
+		db " x"
+		db "<NUM>"
+		dw wInventory+7
+		db "<END>"
 	.intro::
 		db "<STR>"
 		dw Goblin

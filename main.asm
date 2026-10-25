@@ -70,6 +70,8 @@ WaitVBlank:
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
+	call InitInventory
+
     call ComputeTilesToRender
     call RenderDungeonView
 

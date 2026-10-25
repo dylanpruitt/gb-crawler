@@ -1,4 +1,5 @@
 INCLUDE "hardware.inc"
+INCLUDE "src/constants.inc"
 
 SECTION "Battle Logic", ROM0
 
@@ -154,6 +155,17 @@ HandleAPress:
 	jr CommandPhase
 
 PickingItem:
+	jr CheckPlayerInventory
+	.checkedItems
+	ld a, b
+	cp 1
+	jr nz, .noItems
+	call DrawItemPicker
+
+	call WaitForAPress
+	jp InitCommandPhase
+
+	.noItems
 	call HideCursor
 	call ClearBottomUI
 	ld de, BattleText.uiNoItems
@@ -161,9 +173,52 @@ PickingItem:
 	call DrawTypewriterText
 
 	call WaitForAPress
-
-	call ClearBottomUI
 	jp InitCommandPhase
+
+; sets b to 1 if player has items, sets b to 0 otherwise
+CheckPlayerInventory:
+	ld b, 1
+	ld hl, wInventory
+	REPT 4
+		ld a, [hli]
+		cp INONE
+		jr nz, PickingItem.checkedItems
+		inc hl
+	ENDR
+	dec b
+	jr PickingItem.checkedItems
+
+DrawItemPicker:
+	call DrawCursor
+	call ClearBottomUI
+	ld a, [wInventory]
+	cp INONE
+	jr z, .item2
+	ld de, BattleText.item1
+	ld hl, $99C1
+	call DrawText
+	.item2
+	ld a, [wInventory+2]
+	cp INONE
+	jr z, .item3
+	ld de, BattleText.item2
+	ld hl, $99CA
+	call DrawText
+	.item3
+	ld a, [wInventory+4]
+	cp INONE
+	jr z, .item4
+	ld de, BattleText.item3
+	ld hl, $99E1
+	call DrawText
+	.item4
+	ld a, [wInventory+6]
+	cp INONE
+	ret z
+	ld de, BattleText.item4
+	ld hl, $99EA
+	call DrawText
+	ret
 
 PlayerAttack:
 	call HideCursor
