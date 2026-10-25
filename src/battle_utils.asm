@@ -70,6 +70,8 @@ ret
 enemy 2, 1, 0, 1, 3
 ret
 
+XPToNext:: db $00, $05, $20, $45, $80
+
 BattleText::
 	setcharmap main
 	.intro::
@@ -128,4 +130,6 @@ BattleText::
 		dw wEnemy.gold
 		db " gold!"
 		db "<END>"
+	.levelUp::
+		db "you leveled up!", "<END>"
 	.gameOver:: db "you wiped out...", "<END>"

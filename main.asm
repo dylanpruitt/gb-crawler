@@ -62,6 +62,13 @@ WaitVBlank:
     ld [wPlayer.xp], a
     ld [wPlayer.gold], a
 
+    inc a
+    ld [wPlayer.level], a
+
+    ld a, 8
+	ld [wPlayer.hp], a
+	ld [wPlayer.maxHP], a
+
     call ComputeTilesToRender
     call RenderDungeonView
 

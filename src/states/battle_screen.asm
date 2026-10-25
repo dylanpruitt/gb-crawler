@@ -38,14 +38,7 @@ SECTION "Battle Logic", ROM0
 	; game over phase
 		; display game over message
 		; go back to title screen (can do EntryPoint for now I guess?)
-	; win phase
-		; display win message
-		; get xp (and display how much player got)
-		; get gold (and display how much player got)
-		; level up - if xp > amt then increase level/hp/atk
-		; remove enemy sprite
-			; flash transition out?
-
+	; win phase - ignore level up check if level 5
 
 InitBattle::
 	call DrawEnemySprite
@@ -58,9 +51,6 @@ InitBattle::
 	ld [wCursor], a
 
 	call InitEnemy
-
-	ld a, 8
-	ld [wPlayer.hp], a
 
 	call WaitForAPress
 
@@ -221,6 +211,17 @@ CheckEnemyDied:
 	daa
 	ld [wPlayer.gold], a
 	; level up logic
+	ld a, [wPlayer.level]
+	ld b, a
+	ld hl, XPToNext
+	ld a, l
+	add b
+	ld l, a
+	ld a, [hl]
+	ld b, a
+	ld a, [wPlayer.xp]
+	cp b
+	call nc, PromotePlayer
 
 	ld a, 10
 	ld [wStepsUntilBattle], a
@@ -260,6 +261,27 @@ CheckPlayerDied:
 	call ClearBottomUI
 
 	jp EntryPoint ; TODO replace with title screen
+
+PromotePlayer:
+	call ClearBottomUI
+	ld de, BattleText.levelUp
+	ld hl, $99C1
+	call DrawText
+
+	ld a, [wPlayer.maxHP]
+	add $07
+	daa
+	ld [wPlayer.hp], a
+	ld a, [wPlayer.atk]
+	inc a
+	ld [wPlayer.atk], a
+	ld a, [wPlayer.level]
+	inc a
+	ld [wPlayer.level], a
+
+	call WaitForAPress
+	call ClearBottomUI
+	ret
 
 DrawCursor:
 	ld hl, STARTOF(OAM) + 64
