@@ -204,9 +204,22 @@ CheckEnemyDied:
 	call WaitForAPress
 	call ClearBottomUI
 
-	; get XP/gold
-	; display XP/gold gained
+	ld de, BattleText.rewards
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
 
+	ld a, [wPlayer.xp]   ; add xp
+	ld hl, wEnemy.xp
+	add [hl]
+	daa
+	ld [wPlayer.xp], a
+	ld a, [wPlayer.gold] ; add gold
+	inc hl
+	add [hl]
+	daa
+	ld [wPlayer.gold], a
 	; level up logic
 
 	ld a, 10

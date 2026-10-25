@@ -54,12 +54,12 @@ InitEnemy::
 ; enemy macro params: HP, atk, def, xp, gold
 cp 0
 jr nz, .enemy2
-enemy 2, 1, 0, 1, 3
+enemy 2, 1, 0, 1, 2
 ret
 .enemy2
 cp 1
 jr nz, .enemy3
-enemy 5, 3, 1, 3, 7
+enemy 5, 3, 1, 3, 4
 ret
 .enemy3
 cp 2
@@ -80,6 +80,14 @@ BattleText::
 	.hp::
 		db "hp <NUM>"
 		dw wPlayer.hp
+		db "<END>"
+	.xp::
+		db "xp <NUM>"
+		dw wPlayer.xp
+		db "<END>"
+	.gold::
+		db "gold <NUM>"
+		dw wPlayer.gold
 		db "<END>"
 	.uiCmd:: db "cmd", "<END>"
 	.uiAttack:: db "attack", "<END>"
@@ -109,5 +117,15 @@ BattleText::
 		db "you won the"
 		db "<LINE>"
 		db " battle!"
+		db "<END>"
+	.rewards::
+		db "gain "
+		db "<NUM>"
+		dw wEnemy.xp
+		db " xp and"
+		db "<LINE>"
+		db "<NUM>"
+		dw wEnemy.gold
+		db " gold!"
 		db "<END>"
 	.gameOver:: db "you wiped out...", "<END>"
