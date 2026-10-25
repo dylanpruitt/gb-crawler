@@ -44,14 +44,14 @@ SECTION "Battle Logic", ROM0
 InitBattle::
 	call DrawEnemySprite
 
-	ld de, BattleText.intro
-	ld hl, $99C1
-	call DrawTypewriterText
-
 	xor a
 	ld [wCursor], a
 
 	call InitEnemy
+
+	ld de, BattleText.intro
+	ld hl, $99C1
+	call DrawTypewriterText
 
 	call WaitForAPress
 
@@ -194,6 +194,15 @@ DrawItemPicker:
 	ld a, [wInventory]
 	cp INONE
 	jr z, .item2
+
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
 	ld de, BattleText.item1
 	ld hl, $99C1
 	call DrawText
@@ -201,6 +210,15 @@ DrawItemPicker:
 	ld a, [wInventory+2]
 	cp INONE
 	jr z, .item3
+
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
 	ld de, BattleText.item2
 	ld hl, $99CA
 	call DrawText
@@ -208,6 +226,15 @@ DrawItemPicker:
 	ld a, [wInventory+4]
 	cp INONE
 	jr z, .item4
+
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
 	ld de, BattleText.item3
 	ld hl, $99E1
 	call DrawText
@@ -215,6 +242,15 @@ DrawItemPicker:
 	ld a, [wInventory+6]
 	cp INONE
 	ret z
+
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
 	ld de, BattleText.item4
 	ld hl, $99EA
 	call DrawText

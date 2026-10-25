@@ -8,7 +8,6 @@ wEnemy::
 	.def:: db
 	.xp:: db
 	.gold:: db
-	.name:: ds 8
 
 wPlayer::
 	.hp:: db
@@ -24,16 +23,29 @@ wCursor:: db
 wDefending:: db
 
 wInventory:: ds 8 ; can hold 4 different items - byte 1 is item index, byte 2 is item count
+wItemText:: dw
+wMonsterPtr:: dw
 
 SECTION "Battle Utils", ROM0
-
-Goblin: db "goblin", "<END>"
 
 GoblinSprite:: INCBIN "assets/goblin.2bpp"
 GoblinSpriteEnd::
 
 BruteSprite:: INCBIN "assets/goblin.2bpp"
 BruteSpriteEnd::
+
+ItemText::
+	.herb db "herb", "<END>"
+	.repel db "repel", "<END>"
+	.bomb db "bomb", "<END>"
+MonsterText::
+	.goblin db "goblin", "<END>"
+	.brute db "brute", "<END>"
+TextLookup::
+	.item::
+	dw ItemText.herb
+	dw ItemText.repel
+	dw ItemText.bomb
 
 ; Macro for initializing enemy stats.
 MACRO enemy
@@ -48,6 +60,11 @@ MACRO enemy
 	inc hl
 	ld [hl], \5 ; GOLD
 	inc hl
+
+	ld a, HIGH(\6)
+	ld [wMonsterPtr], a
+	ld a, LOW(\6)
+	ld [wMonsterPtr+1], a
 ENDM
 
 InitInventory::
@@ -71,23 +88,23 @@ InitInventory::
 ; Initializes enemy state. Uses hl to set wEnemy stats.
 ; @param a: enemy ID
 InitEnemy::
-; enemy macro params: HP, atk, def, xp, gold
+; enemy macro params: HP, atk, def, xp, gold, ptr to name
 cp 0
 jr nz, .enemy2
-enemy 2, 1, 0, 1, 2
+enemy 2, 1, 0, 1, 2, MonsterText.goblin
 ret
 .enemy2
 cp 1
 jr nz, .enemy3
-enemy 5, 3, 1, 3, 4
+enemy 5, 3, 1, 3, 4, MonsterText.brute
 ret
 .enemy3
 cp 2
 jr nz, .enemy4
-enemy 2, 1, 0, 1, 3
+enemy 2, 1, 0, 1, 3, MonsterText.goblin
 ret
 .enemy4
-enemy 2, 1, 0, 1, 3
+enemy 2, 1, 0, 1, 3, MonsterText.goblin
 ret
 
 XPToNext:: db $00, $05, $20, $45, $80
@@ -95,36 +112,36 @@ XPToNext:: db $00, $05, $20, $45, $80
 BattleText::
 	setcharmap main
 	.item1::
-		db "<NUM>"
-		dw wInventory
+		db "<STRPTR>"
+		dw wItemText
 		db " x"
 		db "<NUM>"
 		dw wInventory+1
 		db "<END>"
 	.item2::
-		db "<NUM>"
-		dw wInventory+2
+		db "<STRPTR>"
+		dw wItemText
 		db " x"
 		db "<NUM>"
 		dw wInventory+3
 		db "<END>"
 	.item3::
-		db "<NUM>"
-		dw wInventory+4
+		db "<STRPTR>"
+		dw wItemText
 		db " x"
 		db "<NUM>"
 		dw wInventory+5
 		db "<END>"
 	.item4::
-		db "<NUM>"
-		dw wInventory+6
+		db "<STRPTR>"
+		dw wItemText
 		db " x"
 		db "<NUM>"
 		dw wInventory+7
 		db "<END>"
 	.intro::
-		db "<STR>"
-		dw Goblin
+		db "<STRPTR>"
+		dw wMonsterPtr
 		db " draws near!"
 		db "<END>"
 	.hp::
@@ -145,8 +162,8 @@ BattleText::
 	.uiItem:: db "item", "<END>"
 	.uiNoItems:: db "no items in bag!", "<END>"
 	.enemyDamage::
-		db "<STR>"
-		dw Goblin
+		db "<STRPTR>"
+		dw wMonsterPtr
 		db " took <NUM>"
 		dw wDamage
 		db "<LINE>"
@@ -156,8 +173,8 @@ BattleText::
 		db "you defend!"
 		db "<END>"
 	.enemyAttacks::
-		db "<STR>"
-		dw Goblin
+		db "<STRPTR>"
+		dw wMonsterPtr
 		db " attacks!"
 		db "<END>"
 	.playerDamage::

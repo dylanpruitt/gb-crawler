@@ -69,6 +69,7 @@ HandleControlChar:
     dw PrintTwoDigitNumber ; `charmap "<NUM>", $81`
     dw PrintString         ; `charmap "<STR>", $82`
     dw Newline             ; `charmap "<LINE>", $83`
+    dw PrintStringPointer  ; `charmap "<STRPTR>", $84`
 
 EndString:
     pop hl ; Dest pointer.
@@ -132,6 +133,33 @@ Newline:
     ret nc
     ld hl, $9A01
     ret
+
+PrintStringPointer:
+    ; Read the address of the string pointer.
+    ld a, [de]
+    inc de
+    ld l, a
+    ld a, [de]
+    inc de
+    ld h, a
+
+    ; Read the address string pointer is pointing to.
+    ld a, [hli]
+    ld b, a
+    ld a, [hl]
+    ld c, a
+
+    pop hl ; dest pointer
+.loop
+    ; Read the string being pointed at.
+    ld a, [bc]
+    cp END_STRING_CHAR
+    ret z
+
+    ld [hli], a
+    inc bc
+    jr .loop
+
 
 ; Clears bottom UI tilemap. Modifies a/bc.
 ClearBottomUI::
