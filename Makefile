@@ -1,4 +1,5 @@
 make:
+	python scripts/update_map_screen_tilemap.py
 	rgbasm -o obj/main.o main.asm
 	rgbasm -o obj/input.o src/input.asm
 	rgbasm -o obj/utils.o src/utils.asm
