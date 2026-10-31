@@ -228,8 +228,14 @@ HandleBPress:
 CheckSelect:
 	ld a, [wNewKeys]
 	and a, PAD_SELECT
-	jp z, Main
+	jp z, CheckStart
 	call HandleMinimap
+	jp Main
+CheckStart:
+	ld a, [wNewKeys]
+	and a, PAD_START
+	jp z, Main
+	call SetSaveData
 	jp Main
 	
 Text:
