@@ -33,6 +33,29 @@ ClearBackground:
 	jr nz, .loop
 	ret
 
+; Modifies e.
+; @param 1: tilemap offset to add to player position
+MACRO check_tile_w_pos_offset
+	ld a, [wPlayerPosition]
+    add \1
+    ld l, a
+    ld a, [hl]
+    ld [de], a
+    dec e
+ENDM
+
+; Modifies e.
+; @param 1: tilemap offset to subtract from player position
+MACRO check_tile_w_neg_offset
+	ld a, [wPlayerPosition]
+    sub \1
+    ld l, a
+    ld a, [hl]
+    ld [de], a
+    dec e
+ENDM
+
+
 ; Checks all tiles needed to render dungeon view and stores their values in wTilesToRender. Indices for wTilesToRender are below:
 ; 0 1 2 -- 3 tiles out from player
 ; 3 4 5 -- 2 tiles out from player
@@ -41,241 +64,75 @@ ClearBackground:
 ComputeTilesToRender::
 	assert LOW(DungeonMap) == 0, "DungeonMap must be aligned for fast access!"
     ld h, HIGH(DungeonMap)
-    ld de, wTilesToRender
+    ld de, wTilesToRender + $0A ; start at end of de (closest to player) and go outwards
+    							; i ran into issues with overflow going the other way trying to inc hl
+    							; and it caused some wacky stuff to happen with rendering.
+    							; probably not needed now that i go to each tile to check directly, but oh well...
 
     ld a, [wPlayerDirection]
     ; check north view
     cp a, DNORTH
     jr nz, .west
 
-    ld a, [wPlayerPosition] ; index 0
-    sub a, $31
-    ld l, a
-    ld a, [hli]
-    ld [de], a
-
-    REPT 2 ; index 1-2
-    inc e
-    ld a, [hli]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	add a, $0D
-   	ld l, a
-
-   	REPT 3 ; index 3-5
-   	inc e	
-    ld a, [hli]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	add a, $0D
-   	ld l, a
-
-   	REPT 3 ; index 6-8
-   	inc e
-    ld a, [hli]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	add a, $0D
-   	ld l, a
-
-   	inc e        ; index 9-A
-   	ld a, [hli]
-    ld [de], a
-    inc l        ; increment l again to skip over player position
-    inc e
-    ld a, [hl]
-    ld [de], a
+    check_tile_w_pos_offset $01
+    check_tile_w_neg_offset $01
+    check_tile_w_neg_offset $0F
+    check_tile_w_neg_offset $10
+    check_tile_w_neg_offset $11
+    check_tile_w_neg_offset $1F
+    check_tile_w_neg_offset $20
+    check_tile_w_neg_offset $21
+    check_tile_w_neg_offset $2F
+    check_tile_w_neg_offset $30
+    check_tile_w_neg_offset $31
     ret
 
     .west
     cp a, DWEST
     jr nz, .south
 
-    ld a, [wPlayerPosition] ; index 0
-    add a, $0D
-    ld l, a
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $10
-    ld l, a
-
-    inc e ; index 1
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $10
-    ld l, a
-
-    inc e ; index 2
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $21
-    ld l, a
-
-   	REPT 2 ; index 3-4
-   	inc e	
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $10
-    ld l, a
-   	ENDR
-
-   	inc e ; index 5
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $21
-    ld l, a
-
-   	REPT 2 ; index 6-7
-   	inc e	
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $10
-    ld l, a
-   	ENDR
-
-   	inc e ; index 8
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $21
-    ld l, a
-
-   	inc e ; index 9-A
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $20
-    ld l, a
-    inc e
-    ld a, [hl]
-    ld [de], a
+    check_tile_w_neg_offset $10
+    check_tile_w_pos_offset $10
+    check_tile_w_neg_offset $11
+    check_tile_w_neg_offset $01
+    check_tile_w_pos_offset $0F
+    check_tile_w_neg_offset $12
+    check_tile_w_neg_offset $02
+    check_tile_w_pos_offset $0E
+    check_tile_w_neg_offset $13
+    check_tile_w_neg_offset $03
+    check_tile_w_pos_offset $0D
     ret
 
     .south
     cp a, DSOUTH
     jr nz, .east
-    ld a, [wPlayerPosition] ; index 0
-    add a, $31
-    ld l, a
-    ld a, [hld]
-    ld [de], a
 
-    REPT 2 ; index 1-2
-    inc e
-    ld a, [hld]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	sub a, $0D
-   	ld l, a
-
-   	REPT 3 ; index 3-5
-   	inc e	
-    ld a, [hld]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	sub a, $0D
-   	ld l, a
-
-   	REPT 3 ; index 6-8
-   	inc e
-    ld a, [hld]
-    ld [de], a
-   	ENDR
-
-   	ld a, l
-   	sub a, $0D
-   	ld l, a
-
-   	inc e        ; index 9-A
-   	ld a, [hld]
-    ld [de], a
-    dec l        ; increment l again to skip over player position
-    inc e
-    ld a, [hl]
-    ld [de], a
+    check_tile_w_neg_offset $01
+    check_tile_w_pos_offset $01
+    check_tile_w_pos_offset $0F
+    check_tile_w_pos_offset $10
+    check_tile_w_pos_offset $11
+    check_tile_w_pos_offset $1F
+    check_tile_w_pos_offset $20
+    check_tile_w_pos_offset $21
+    check_tile_w_pos_offset $2F
+    check_tile_w_pos_offset $30
+    check_tile_w_pos_offset $31
     ret
 
     .east
-    ld a, [wPlayerPosition] ; index 0
-    sub a, $0D
-    ld l, a
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $10
-    ld l, a
-
-    inc e ; index 1
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $10
-    ld l, a
-
-    inc e ; index 2
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $21
-    ld l, a
-
-   	REPT 2 ; index 3-4
-   	inc e	
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $10
-    ld l, a
-   	ENDR
-
-   	inc e ; index 5
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $21
-    ld l, a
-
-   	REPT 2 ; index 6-7
-   	inc e	
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $10
-    ld l, a
-   	ENDR
-
-   	inc e ; index 8
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    sub a, $21
-    ld l, a
-
-   	inc e ; index 9-A
-    ld a, [hl]
-    ld [de], a
-    ld a, l
-    add a, $20
-    ld l, a
-    inc e
-    ld a, [hl]
-    ld [de], a
+    check_tile_w_pos_offset $10
+    check_tile_w_neg_offset $10
+    check_tile_w_pos_offset $11
+    check_tile_w_pos_offset $01
+    check_tile_w_neg_offset $0F
+    check_tile_w_pos_offset $12
+    check_tile_w_pos_offset $02
+    check_tile_w_neg_offset $0E
+    check_tile_w_pos_offset $13
+    check_tile_w_pos_offset $03
+    check_tile_w_neg_offset $0D
     ret
 
 RenderDungeon:
