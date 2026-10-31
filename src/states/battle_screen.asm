@@ -56,7 +56,8 @@ InitBattle::
 	call WaitForAPress
 
 InitCommandPhase: ; TODO update with better name - this is actually just setting UI for the cmd menu...
-	; ui
+	xor a
+	ld [wRepeatEnabled], a
 
     call ClearBottomUI
 	ld de, BattleText.hp
@@ -161,7 +162,6 @@ PickingItem:
 	cp 1
 	jr nz, .noItems
 	call DrawItemPicker
-
 	call WaitForAPress
 	jp InitCommandPhase
 
@@ -293,6 +293,9 @@ CheckEnemyDied:
 	jp nz, EnemyAttack
 
 	call FlashOutEnemy
+
+	ld a, 1
+	ld [wRepeatEnabled], a
 
 	ld de, BattleText.won
 	ld hl, $99C1

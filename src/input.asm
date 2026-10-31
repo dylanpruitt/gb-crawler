@@ -5,6 +5,7 @@ SECTION "Input Variables", WRAM0
 wCurKeys: db
 wNewKeys:: db
 wRepeatCtr:: db
+wRepeatEnabled:: db
 
 SECTION "UpdateKeys", ROM0
 
@@ -48,6 +49,10 @@ UpdateKeys::
     ld [wCurKeys], a
 
     ; Handle key repeats (adapted from https://github.com/daid/baba.is.gameboy/blob/fe41fa8a6a835ab3c7176826bef0e053e9b12894/input.asm#L68)
+    ld a, [wRepeatEnabled]
+    cp 0
+    ret z
+
     ld hl, wRepeatCtr
     ld c, [hl]
     ld [hl], 0

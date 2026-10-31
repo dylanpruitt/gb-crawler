@@ -53,7 +53,7 @@ WaitVBlank:
     ld a, $93
     ld [wPlayerPosition], a
 
-    ld a, 10
+    ld a, 0
 	ld [wStepsUntilBattle], a
 
     ld a, 3
@@ -72,6 +72,7 @@ WaitVBlank:
     inc a
     ld [wPlayer.level], a
     ld [wPlayer.atk], a
+    ld [wRepeatEnabled], a
 
     ld a, 8
 	ld [wPlayer.hp], a

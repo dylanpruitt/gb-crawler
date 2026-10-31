@@ -91,12 +91,12 @@ InitEnemy::
 ; enemy macro params: HP, atk, def, xp, gold, ptr to name
 cp 0
 jr nz, .enemy2
-enemy 2, 1, 0, 1, 2, MonsterText.goblin
+enemy 2, 1, 0, 1, 1, MonsterText.goblin
 ret
 .enemy2
 cp 1
 jr nz, .enemy3
-enemy 5, 3, 1, 3, 4, MonsterText.brute
+enemy 5, 3, 1, 3, 2, MonsterText.brute
 ret
 .enemy3
 cp 2
@@ -104,7 +104,7 @@ jr nz, .enemy4
 enemy 2, 1, 0, 1, 3, MonsterText.goblin
 ret
 .enemy4
-enemy 2, 1, 0, 1, 3, MonsterText.goblin
+enemy 2, 1, 0, 10, 10, MonsterText.goblin
 ret
 
 XPToNext:: db $00, $05, $20, $45, $80
