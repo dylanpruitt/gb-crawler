@@ -376,10 +376,9 @@ CheckPlayerDied:
 	jp EntryPoint ; TODO replace with title screen
 
 PromotePlayer:
-	call ClearBottomUI
 	ld de, BattleText.levelUp
 	ld hl, $99C1
-	call DrawText
+	call DrawTypewriterText
 
 	ld a, [wPlayer.maxHP]
 	add $07

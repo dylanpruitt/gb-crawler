@@ -28,3 +28,9 @@ WaitForVBlankLoop::
 	cp 144
 	jr nc, .loop2
     jr .loop
+
+WaitUntilVBlank::
+	ld a, [rLY]
+	cp 144
+	jr c, WaitUntilVBlank
+	ret

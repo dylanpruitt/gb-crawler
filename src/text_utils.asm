@@ -9,8 +9,9 @@ SECTION "Text Logic", ROM0
 
 ; Draw typewriter text to the screen. Handles format control characters.
 ; @param de: source string
-; @param hl: address to write to (doesn't access VRAM safely)
+; @param hl: address to write to
 DrawTypewriterText::
+    call WaitUntilVBlank
 	call ClearBottomUI
 .loop
 	ld a, [wTextSpeed]
@@ -33,8 +34,9 @@ DrawTypewriterText::
 
 ; Draw text to tilemap all at once. Handles format control characters.
 ; @param de: Source string.
-;        hl: Where to write it to (does not access VRAM safely!)
+;        hl: Where to write it to
 DrawText::
+    call WaitUntilVBlank
 .loop
     ld a, [de]
     inc de
