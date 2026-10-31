@@ -8,9 +8,10 @@ make:
 	rgbasm -o obj/vblank_utils.o src/vblank_utils.asm
 	rgbasm -o obj/battle_screen.o src/states/battle_screen.asm
 	rgbasm -o obj/battle_utils.o src/battle_utils.asm
-	rgbasm -o obj/map_screen.o src/states/map_screen.asm
+	rgbasm -o obj/map_screen.o src/states/map_screen/map_screen.asm
+	rgbasm -o obj/map_screen_tilemap.o src/states/map_screen/tilemap.asm
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
-	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o obj/battle_screen.o obj/battle_utils.o obj/map_screen.o -n crawler.sym -t
+	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/dungeon.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o obj/battle_screen.o obj/battle_utils.o obj/map_screen.o obj/map_screen_tilemap.o -n crawler.sym -t
 	rgbfix -v -p 0xFF crawler.gb
