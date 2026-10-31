@@ -114,28 +114,28 @@ BattleText::
 	.item1::
 		db "<STRPTR>"
 		dw wItemText
-		db " x"
+		db " "
 		db "<NUM>"
 		dw wInventory+1
 		db "<END>"
 	.item2::
 		db "<STRPTR>"
 		dw wItemText
-		db " x"
+		db " "
 		db "<NUM>"
 		dw wInventory+3
 		db "<END>"
 	.item3::
 		db "<STRPTR>"
 		dw wItemText
-		db " x"
+		db " "
 		db "<NUM>"
 		dw wInventory+5
 		db "<END>"
 	.item4::
 		db "<STRPTR>"
 		dw wItemText
-		db " x"
+		db " "
 		db "<NUM>"
 		dw wInventory+7
 		db "<END>"

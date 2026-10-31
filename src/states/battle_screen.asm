@@ -156,14 +156,24 @@ HandleAPress:
 	jr CommandPhase
 
 PickingItem:
-	jr CheckPlayerInventory
+	jp CheckPlayerInventory
 	.checkedItems
 	ld a, b
 	cp 1
 	jr nz, .noItems
+
+	; init cursor + loop for item menu
+	xor a
+	ld [wCursor], a
+
+	ld hl, STARTOF(OAM) + 64
+    ld a, 112 + 16 ; Y
+	ld [hli], a
+	ld a, 8 + 8 ; X
+	ld [hli], a
+
 	call DrawItemPicker
-	call WaitForAPress
-	jp InitCommandPhase
+	jr .loop
 
 	.noItems
 	call HideCursor
@@ -172,7 +182,96 @@ PickingItem:
 	ld hl, $99C1
 	call DrawTypewriterText
 
-	call WaitForAPress
+	.loop
+	call WaitForOneVBlank
+	call UpdateKeys
+HandlePickingItemCursor:
+    ld a, [wNewKeys]
+    and a, PAD_UP
+    jr z, .down
+
+    ld a, [wCursor]
+    and %00000010
+    jr z, .down
+
+    ld a, [wCursor]           ; change logical cursor position
+    sub 2
+    ld [wCursor], a
+
+    call WaitUntilVBlank
+    ld hl, STARTOF(OAM) + 64  ; change physical cursor position in tilemap
+    ld a, [hl]
+    sub 8
+    ld [hl], a
+    jp PickingItem.loop
+
+    .down
+    ld a, [wNewKeys]
+    and a, PAD_DOWN
+    jr z, .left
+	
+	ld a, [wCursor]
+    and %00000010
+    jr nz, .left
+
+    ld a, [wCursor]           ; change logical cursor position
+    add 2
+    ld [wCursor], a
+
+    call WaitUntilVBlank
+    ld hl, STARTOF(OAM) + 64  ; change physical cursor position in tilemap
+    ld a, [hl]
+    add 8
+    ld [hl], a
+    jp PickingItem.loop
+
+    .left
+    ld a, [wNewKeys]
+    and a, PAD_LEFT
+    jr z, .right
+	
+	ld a, [wCursor]
+    and %00000001
+    jr z, .right
+
+    ld a, [wCursor]           ; change logical cursor position
+    dec a
+    ld [wCursor], a
+
+    call WaitUntilVBlank
+    ld hl, STARTOF(OAM) + 65  ; change physical cursor position in tilemap
+    ld a, [hl]
+    sub 64
+    ld [hl], a
+    jp PickingItem.loop
+
+    .right
+    ld a, [wNewKeys]
+    and a, PAD_RIGHT
+    jr z, HandleItemPickerBPress
+	
+	ld a, [wCursor]
+    and %00000001
+    jr nz, HandleItemPickerBPress
+
+    ld a, [wCursor]           ; change logical cursor position
+    dec a
+    ld [wCursor], a
+
+    call WaitUntilVBlank
+    ld hl, STARTOF(OAM) + 65  ; change physical cursor position in tilemap
+    ld a, [hl]
+    add 64
+    ld [hl], a
+    jp PickingItem.loop
+HandleItemPickerBPress: ; player can press B to cancel/return to main command menu
+	ld a, [wNewKeys]
+    and a, PAD_B
+    jp nz, InitCommandPhase
+HandleItemPickerAPress:
+	ld a, [wNewKeys]
+    and a, PAD_A
+    jp nz, PlayerAttack
 	jp InitCommandPhase
 
 ; sets b to 1 if player has items, sets b to 0 otherwise
@@ -182,14 +281,13 @@ CheckPlayerInventory:
 	REPT 4
 		ld a, [hli]
 		cp INONE
-		jr nz, PickingItem.checkedItems
+		jp nz, PickingItem.checkedItems
 		inc hl
 	ENDR
 	dec b
-	jr PickingItem.checkedItems
+	jp PickingItem.checkedItems
 
 DrawItemPicker:
-	call DrawCursor
 	call ClearBottomUI
 	ld a, [wInventory]
 	cp INONE
@@ -204,7 +302,7 @@ DrawItemPicker:
 	ld [wItemText], a
 
 	ld de, BattleText.item1
-	ld hl, $99C1
+	ld hl, $99C2
 	call DrawText
 	.item2
 	ld a, [wInventory+2]
@@ -236,7 +334,7 @@ DrawItemPicker:
 	ld [wItemText], a
 
 	ld de, BattleText.item3
-	ld hl, $99E1
+	ld hl, $99E2
 	call DrawText
 	.item4
 	ld a, [wInventory+6]
