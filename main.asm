@@ -38,6 +38,11 @@ WaitVBlank:
     ld bc, TilemapEnd - Tilemap
     call MemCopy
 
+    ld de, MapScreenTilemap
+    ld hl, $9C00
+    ld bc, MapScreenTilemapEnd - MapScreenTilemap
+    call MemCopy
+
     ; clear OAM
     xor a
     ld b, 160
@@ -76,7 +81,7 @@ WaitVBlank:
     call RenderDungeonView
 
     ; Turn the LCD on
-    ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
+    ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
 
     ; During the first (blank) frame, initialize display registers
@@ -201,7 +206,7 @@ Right:
 CheckB:
     ld a, [wNewKeys]
     and a, PAD_B
-    jp z, Main
+    jp z, CheckSelect
 HandleBPress:
 	call ClearBottomUI
 	ld de, BattleText.hp
@@ -215,6 +220,22 @@ HandleBPress:
 	ld de, BattleText.gold
 	ld hl, $9A01
 	call DrawText
+
+    jp Main
+CheckSelect:
+	ld a, [wNewKeys]
+	and a, PAD_SELECT
+	jp z, Main
+HandleMinimap:
+	call WaitForOneVBlank
+	xor a
+	ld [rLCDC], a
+
+	ld a, 7
+	ld [rWX], a
+
+	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_ON | LCDC_WIN_9C00
+    ld [rLCDC], a
 
     jp Main
 	
