@@ -239,7 +239,7 @@ HandleItemPickerAPress:
 	ld a, [wNewKeys]
     and a, PAD_A
     jp nz, PlayerAttack
-	jp InitCommandPhase
+	jp PickingItem.loop
 
 ; sets b to 1 if player has items, sets b to 0 otherwise
 CheckPlayerInventory:
