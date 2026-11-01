@@ -1,12 +1,22 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
+INCLUDE "src/utils/cursor_macros.asm"
 
-SECTION "Dungeon State", ROM0
+SECTION "Dungeon State Logic", ROM0
 
 Init::
 	ld a, [rLY]
 	cp 144
 	jp c, Init
+
+	hide_cursor
+	; clear bottom border of UI
+	ld a, $06
+	ld hl, $9A22
+
+	REPT 15
+		ld [hli], a
+	ENDR
 
     ; initialize game state
     ld a, $93
@@ -38,8 +48,15 @@ Init::
 	ld [wPlayer.maxHP], a
 
 	call InitInventory
-
     call ComputeTilesToRender
+
+    ; waiting 2 VBlanks before render step is a hack
+    ; was starting render step at LY=$95 before and ending at LY=$02
+    ; so this makes sure it starts at the beginning of VBlank phase
+    ; to prevent it overshooting VBlank
+    ld a, 2
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
     call RenderDungeonView
 
 Main::
