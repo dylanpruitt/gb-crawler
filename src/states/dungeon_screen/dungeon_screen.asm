@@ -18,15 +18,19 @@ Init::
 		ld [hli], a
 	ENDR
 
-    ; initialize game state
+	; wCursor = 1 if loading game, 0 otherwise
+	ld a, [wCursor]
+	cp 0
+	jr z, .initGameState
+    call LoadSaveData
+    jr .initUnsavedState
+
+    .initGameState
     ld a, $93
     ld [wPlayerPosition], a
 
     ld a, 0
 	ld [wStepsUntilBattle], a
-
-    ld a, 3
-    ld [wTextSpeed], a
 
     xor a
     ld [wPlayerDirection], a
@@ -37,17 +41,26 @@ Init::
     ld [wPlayer.gold], a
     ld [wLastPlayerPtr], a
 
-
     inc a
     ld [wPlayer.level], a
     ld [wPlayer.atk], a
-    ld [wRepeatEnabled], a
 
     ld a, 8
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
 	call InitInventory
+
+	.initUnsavedState
+	ld a, 3
+    ld [wTextSpeed], a
+
+    xor a
+    ld [wShouldRender], a
+
+    inc a
+    ld [wRepeatEnabled], a
+
     call ComputeTilesToRender
 
     ; waiting 2 VBlanks before render step is a hack
