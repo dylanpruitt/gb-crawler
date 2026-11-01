@@ -1,5 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
+INCLUDE "src/utils/cursor_macros.asm"
 
 SECTION "Battle Logic", ROM0
 
@@ -95,7 +96,7 @@ InitCommandPhase: ; TODO update with better name - this is actually just setting
 	ld [wDefending], a
 	; init cursor
 	ld [wCursor], a
-	call DrawCursor
+	draw_cursor 112, 64
 CommandPhase:
 	ld a, [rLY]
     cp 144
@@ -115,13 +116,8 @@ CmdUp:
 	ld a, [wCursor]
 	cp 0
 	jr z, CommandPhase
-	dec a
-	ld [wCursor], a
-	; update cursor object position
-	ld hl, STARTOF(OAM) + 64
-	ld a, [hl]
-	sub 8
-	ld [hl], a
+	logical_cursor_sub 1
+	physical_cursor_sub_y 8
 	jr CommandPhase
 
 CmdCheckDown:
@@ -132,13 +128,8 @@ CmdDown:
 	ld a, [wCursor]
 	cp 2
 	jr z, CommandPhase
-	inc a
-	ld [wCursor], a
-	; update cursor object position
-	ld hl, STARTOF(OAM) + 64
-	ld a, [hl]
-	add 8
-	ld [hl], a
+	logical_cursor_add 1
+	physical_cursor_add_y 8
 	jr CommandPhase
 
 CheckAPress:
@@ -166,17 +157,13 @@ PickingItem:
 	xor a
 	ld [wCursor], a
 
-	ld hl, STARTOF(OAM) + 64
-    ld a, 112 + 16 ; Y
-	ld [hli], a
-	ld a, 8 + 8 ; X
-	ld [hli], a
+	draw_cursor 112, 8
 
 	call DrawItemPicker
 	jr .loop
 
 	.noItems
-	call HideCursor
+	hide_cursor
 	call ClearBottomUI
 	ld de, BattleText.uiNoItems
 	ld hl, $99C1
@@ -194,15 +181,10 @@ HandlePickingItemCursor:
     and %00000010
     jr z, .down
 
-    ld a, [wCursor]           ; change logical cursor position
-    sub 2
-    ld [wCursor], a
+    logical_cursor_sub 2
 
     call WaitUntilVBlank
-    ld hl, STARTOF(OAM) + 64  ; change physical cursor position in tilemap
-    ld a, [hl]
-    sub 8
-    ld [hl], a
+    physical_cursor_sub_y 8
     jp PickingItem.loop
 
     .down
@@ -214,15 +196,10 @@ HandlePickingItemCursor:
     and %00000010
     jr nz, .left
 
-    ld a, [wCursor]           ; change logical cursor position
-    add 2
-    ld [wCursor], a
+    logical_cursor_add 2
 
     call WaitUntilVBlank
-    ld hl, STARTOF(OAM) + 64  ; change physical cursor position in tilemap
-    ld a, [hl]
-    add 8
-    ld [hl], a
+    physical_cursor_add_y 8
     jp PickingItem.loop
 
     .left
@@ -234,15 +211,10 @@ HandlePickingItemCursor:
     and %00000001
     jr z, .right
 
-    ld a, [wCursor]           ; change logical cursor position
-    dec a
-    ld [wCursor], a
+    logical_cursor_sub 1
 
     call WaitUntilVBlank
-    ld hl, STARTOF(OAM) + 65  ; change physical cursor position in tilemap
-    ld a, [hl]
-    sub 64
-    ld [hl], a
+    physical_cursor_sub_x 64
     jp PickingItem.loop
 
     .right
@@ -254,15 +226,10 @@ HandlePickingItemCursor:
     and %00000001
     jr nz, HandleItemPickerBPress
 
-    ld a, [wCursor]           ; change logical cursor position
-    dec a
-    ld [wCursor], a
+    logical_cursor_add 1
 
     call WaitUntilVBlank
-    ld hl, STARTOF(OAM) + 65  ; change physical cursor position in tilemap
-    ld a, [hl]
-    add 64
-    ld [hl], a
+    physical_cursor_add_x 64
     jp PickingItem.loop
 HandleItemPickerBPress: ; player can press B to cancel/return to main command menu
 	ld a, [wNewKeys]
@@ -355,7 +322,7 @@ DrawItemPicker:
 	ret
 
 PlayerAttack:
-	call HideCursor
+	hide_cursor
 
 	ld a, [wPlayer.atk]
 	ld b, a
@@ -373,7 +340,7 @@ PlayerAttack:
 	jr CheckEnemyDied
 
 PlayerDefend:
-	call HideCursor
+	hide_cursor
 
 	ld a, 1
 	ld [wDefending], a
@@ -494,25 +461,6 @@ PromotePlayer:
 
 	call WaitForAPress
 	call ClearBottomUI
-	ret
-
-DrawCursor::
-	ld hl, STARTOF(OAM) + 64
-	ld a, 112 + 16 ; Y
-	ld [hli], a
-	ld a, 64 + 8 ; X
-	ld [hli], a
-	ld a, $10 ; tile ID
-	ld [hli], a 
-	xor a
-	ld [hli], a ; attributes
-	ret
-
-HideCursor::
-	ld hl, STARTOF(OAM) + 64
-	xor a
-	ld [hli], a
-	ld [hl], a
 	ret
 
 DrawEnemySprite:
