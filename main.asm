@@ -50,6 +50,21 @@ WaitVBlank:
     ld hl, STARTOF(OAM)
     call ClearOAM
 
+    call DrawCursor
+    ld hl, STARTOF(OAM) + 64
+	ld a, 48 + 16 ; Y
+	ld [hli], a
+	ld a, 32 + 8 ; X
+	ld [hl], a
+
+	; check if save file exists
+	call CheckSaveData
+	ld a, b
+	ld [wSaveExists], a
+
+	xor a
+	ld [wCursor], a
+
     ; DrawText waits until VBlank to draw but LY doesn't go up if LCD is off, so it'd hang
     ; DrawTextUnsafe doesn't wait so that's why I use it here
     ld de, Text.title1
@@ -60,10 +75,14 @@ WaitVBlank:
 	ld hl, $98C5
 	call DrawTextUnsafe
 
+	ld a, [wSaveExists]
+	cp 0
+	jp z, .title2
 	ld de, Text.loadGame
 	ld hl, $98E5
 	call DrawTextUnsafe
 
+	.title2
 	ld de, Text.title2
 	ld hl, $9A22
 	call DrawTextUnsafe
@@ -78,7 +97,7 @@ WaitVBlank:
     ld a, %11100100
     ld [rOBP0], a
 
-TitleScreenLoop::
+TitleScreenLoop:
     ld a, [rLY]
     cp 144
     jr nc, TitleScreenLoop
@@ -88,6 +107,40 @@ WaitVBlank2:
     jr c, WaitVBlank2
 
     call UpdateKeys
+CheckUp:
+	ld a, [wNewKeys]
+	and a, PAD_UP
+	jr z, CheckDown
+	
+	ld a, [wCursor] ; update logical cursor position
+	cp 1
+	jr nz, CheckDown
+	dec a
+	ld [wCursor], a
+
+	ld hl, STARTOF(OAM) + 64 ; update physical cursor position
+	ld a, [hl]
+	sub 8
+	ld [hl], a
+CheckDown:
+	ld a, [wNewKeys]
+	and a, PAD_DOWN
+	jr z, CheckStart
+	
+	ld a, [wSaveExists]
+	ld b, a
+	ld a, [wCursor] ; update logical cursor position
+	xor b           ; only if wCursor = 0 / wSaveExists = 1
+	cp 1
+	jr nz, CheckStart
+	ld a, [wCursor]
+	inc a
+	ld [wCursor], a
+
+	ld hl, STARTOF(OAM) + 64 ; update physical cursor position
+	ld a, [hl]
+	add 8
+	ld [hl], a
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
@@ -100,3 +153,6 @@ Text:
 	.newGame db "new game", END_STRING_CHAR
 	.loadGame db "load game", END_STRING_CHAR
 	.title2 db "by dylan pruitt", END_STRING_CHAR
+
+SECTION "Title State", WRAM0
+wSaveExists: db
