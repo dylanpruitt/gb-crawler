@@ -1,5 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
+INCLUDE "src/utils/cursor_macros.asm"
 
 SECTION "Header", ROM0[$100]
 
@@ -50,12 +51,7 @@ WaitVBlank:
     ld hl, STARTOF(OAM)
     call ClearOAM
 
-    call DrawCursor
-    ld hl, STARTOF(OAM) + 64
-	ld a, 48 + 16 ; Y
-	ld [hli], a
-	ld a, 32 + 8 ; X
-	ld [hl], a
+    draw_cursor 48, 32
 
 	; check if save file exists
 	call CheckSaveData
@@ -112,16 +108,11 @@ CheckUp:
 	and a, PAD_UP
 	jr z, CheckDown
 	
-	ld a, [wCursor] ; update logical cursor position
+	ld a, [wCursor]
 	cp 1
 	jr nz, CheckDown
-	dec a
-	ld [wCursor], a
-
-	ld hl, STARTOF(OAM) + 64 ; update physical cursor position
-	ld a, [hl]
-	sub 8
-	ld [hl], a
+	logical_cursor_sub 1
+	physical_cursor_sub_y 8
 CheckDown:
 	ld a, [wNewKeys]
 	and a, PAD_DOWN
@@ -129,18 +120,12 @@ CheckDown:
 	
 	ld a, [wSaveExists]
 	ld b, a
-	ld a, [wCursor] ; update logical cursor position
+	ld a, [wCursor] ; update cursor position
 	xor b           ; only if wCursor = 0 / wSaveExists = 1
 	cp 1
 	jr nz, CheckStart
-	ld a, [wCursor]
-	inc a
-	ld [wCursor], a
-
-	ld hl, STARTOF(OAM) + 64 ; update physical cursor position
-	ld a, [hl]
-	add 8
-	ld [hl], a
+	logical_cursor_add 1
+	physical_cursor_add_y 8
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START

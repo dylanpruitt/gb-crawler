@@ -3,6 +3,7 @@ make:
 	rgbasm -o obj/main.o main.asm
 	rgbasm -o obj/input.o src/input.asm
 	rgbasm -o obj/utils.o src/utils.asm
+	rgbasm -o obj/cursor.o src/utils/cursor_state.asm
 	rgbasm -o obj/save_game.o src/save_game.asm
 	rgbasm -o obj/dungeon.o src/dungeon.asm
 	rgbasm -o obj/dungeon_screen.o src/states/dungeon_screen/dungeon_screen.asm
@@ -16,5 +17,5 @@ make:
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
-	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/save_game.o obj/dungeon.o obj/dungeon_screen.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o obj/battle_screen.o obj/battle_utils.o obj/map_screen.o obj/map_screen_tilemap.o -n crawler.sym -t
+	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/cursor.o obj/save_game.o obj/dungeon.o obj/dungeon_screen.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o obj/battle_screen.o obj/battle_utils.o obj/map_screen.o obj/map_screen_tilemap.o -n crawler.sym -t
 	rgbfix -v -p 0xFF -m 0x1B -r 0x02 crawler.gb
