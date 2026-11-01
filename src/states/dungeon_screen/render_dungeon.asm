@@ -1,34 +1,57 @@
 INCLUDE "src/constants.inc"
 
-SECTION "Render Variables", WRAM0, ALIGN[4]
+SECTION "Render Variables", WRAM0, ALIGN[8]
 wShouldRender:: db
 wTilesToRender:: ds 11 ; stores tile IDs of tiles to render, see ComputeTilesToRender
+wTilemapBuffer:: ds 12 * 13 ; stores buffer for tilemap - this way I can do expensive rendering here outside of VBlank
+							; and just copy the buffer to the tilemap during VBlank. I think saving state will make things
+							; like transitions easier too.
 
 SECTION "Render Logic", ROM0
 ; Updates the dungeon screen, rendering dungeon based on what direction the player is looking.
 RenderDungeonView::
-	call ClearBackground
-	call RenderDungeon
+	call ClearBuffer
+	call Render1RWall
+
+	; TODO hack for testing - makes sure render step starts exactly at $90
+	ld a, 2
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
+	call RenderWTilemapBuffer
 
 	xor a
 	ld [wShouldRender], a ; reset wShouldRender to 0
     ret
 
-; Set all tiles in dungeon screen to blank dark gray tiles.
+; Render contents of wTilemapBuffer to the tilemap.
 ; Moves through a certain set of tiles each row ($03-$0E, $23-$2E,...,$183-$18E)
-; Modifies a/c/de/hl.
-ClearBackground:
+; Modifies a/bc/de/hl.
+RenderWTilemapBuffer:
+	ld bc, wTilemapBuffer ; address at start of buffer
 	ld hl, $9803 ; address at start of dungeon screen
+	ld de, $14 ; store offset constant for next row
+
+	REPT 13 ; TODO nested REPT is expensive for storage (~$0100 bytes of ROM...can I do this better?)
+		REPT 12
+		ld a, [bc]
+		ld [hl+], a
+		inc c
+		ENDR
+	add hl, de
+	ENDR
+	ret
+
+; Set all tiles in wTilemapBuffer to blank dark gray tiles.
+; Modifies a/c/hl.
+ClearBuffer:
+	ld hl, wTilemapBuffer ; address at start of dungeon screen
 	ld a, $0A ; store tile value to update
 	ld c, 13 ; number of rows to update
-	ld de, $14 ; store offset constant for next row
 
 	.loop:
 	REPT 12
-	ld [hl+], a
+		ld [hl+], a
 	ENDR
-
-	add hl, de
 	dec c
 	jr nz, .loop
 	ret
@@ -351,11 +374,13 @@ RenderDungeon:
 	.end
 	ret
 
+; The functions below render to wTilemapBuffer, NOT directly to the tilemap.
+
 Render1RWall:
 	ld b, h
-	ld hl, $982E
+	ld hl, wTilemapBuffer + $17
 	ld [hl], $1C
-	ld de, $20
+	ld de, $0C
 
 	ld a, $10
 	REPT 10
