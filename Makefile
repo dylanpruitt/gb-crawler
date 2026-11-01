@@ -5,7 +5,7 @@ make:
 	rgbasm -o obj/utils.o src/utils.asm
 	rgbasm -o obj/cursor.o src/utils/cursor_state.asm
 	rgbasm -o obj/save_game.o src/save_game.asm
-	rgbasm -o obj/dungeon.o src/dungeon.asm
+	rgbasm -o obj/dungeon.o src/states/dungeon_screen/dungeon_state.asm
 	rgbasm -o obj/dungeon_screen.o src/states/dungeon_screen/dungeon_screen.asm
 	rgbasm -o obj/render_dungeon.o src/states/dungeon_screen/render_dungeon.asm
 	rgbasm -o obj/text_utils.o src/text_utils.asm

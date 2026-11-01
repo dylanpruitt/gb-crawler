@@ -7,7 +7,7 @@ def main():
 	dungeon_map = ""
 
 	# read dungeon map and store chars to write to tilemap file
-	with open("src/dungeon.asm", "rt") as dungeon_src:
+	with open("src/states/dungeon_screen/dungeon_state.asm", "rt") as dungeon_src:
 		for line in dungeon_src:
 			if "DungeonMap::" in line:
 				reading_map = True
