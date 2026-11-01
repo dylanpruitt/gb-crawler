@@ -11,7 +11,7 @@ SECTION "Render Logic", ROM0
 ; Updates the dungeon screen, rendering dungeon based on what direction the player is looking.
 RenderDungeonView::
 	call ClearBuffer
-	call Render1RWall
+	call UpdateWTilemapBuffer
 
 	; TODO hack for testing - makes sure render step starts exactly at $90
 	ld a, 2
@@ -158,7 +158,7 @@ ComputeTilesToRender::
     check_tile_w_neg_offset $0D
     ret
 
-RenderDungeon:
+UpdateWTilemapBuffer:
 	; 0 1 2 -- 3 tiles out from player
 	; 3 4 5 -- 2 tiles out from player
 	; 6 7 8 -- 1 tile out from player
@@ -395,9 +395,9 @@ Render1RWall:
 
 Render1R1DWall:
 	ld b, h
-	ld hl, $982E
+	ld hl, wTilemapBuffer + $17
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $10
 	REPT 10
@@ -412,9 +412,9 @@ Render1R1DWall:
 
 Render1R2DWall:
 	ld b, h
-	ld hl, $986E
+	ld hl, wTilemapBuffer + $2F
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0B
 	REPT 6
@@ -429,9 +429,9 @@ Render1R2DWall:
 
 Render1R3DWall:
 	ld b, h
-	ld hl, $988E
+	ld hl, wTilemapBuffer + $3B
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $09
 	REPT 4
@@ -446,10 +446,10 @@ Render1R3DWall:
 
 Render1DWall:
 	ld b, h         
-	ld hl, $9824 ; address at start of dungeon screen
+	ld hl, wTilemapBuffer + $0D ; address at start of dungeon screen
 	ld a, $11 ; store tile value to update
 	ld c, 9 ; number of rows to update
-	ld de, $16 ; store offset constant for next row  
+	ld de, $2 ; store offset constant for next row  
 	
 	; render top border
 	REPT 10
@@ -481,9 +481,9 @@ Render1DWall:
 
 Render1LWall:
 	ld b, h
-	ld hl, $9823
+	ld hl, wTilemapBuffer + $0C
 	ld [hl], $15
-	ld de, $20
+	ld de, $0C
 
 	ld a, $20
 	REPT 10
@@ -498,9 +498,9 @@ Render1LWall:
 
 Render1L1DWall:
 	ld b, h
-	ld hl, $9823
+	ld hl, wTilemapBuffer + $0C
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $20
 	REPT 10
@@ -515,9 +515,9 @@ Render1L1DWall:
 
 Render1L2DWall:
 	ld b, h
-	ld hl, $9863
+	ld hl, wTilemapBuffer + $24
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0B
 	REPT 6
@@ -532,9 +532,9 @@ Render1L2DWall:
 
 Render1L3DWall:
 	ld b, h
-	ld hl, $9883
+	ld hl, wTilemapBuffer + $30
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $09
 	REPT 4
@@ -549,9 +549,9 @@ Render1L3DWall:
 
 Render1L1DWallMiddle:
 	ld b, h
-	ld hl, $9844
+	ld hl, wTilemapBuffer + $19
 	ld [hl], $14
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0B
 	REPT 8
@@ -561,7 +561,7 @@ Render1L1DWallMiddle:
 
 	ld [hl], $17
 
-	ld hl, $9865
+	ld hl, wTilemapBuffer + $26
 	ld [hl], $14
 
 	ld a, $1F
@@ -577,8 +577,8 @@ Render1L1DWallMiddle:
 
 Render1L2DWallMiddle:
 	ld b, h
-	ld hl, $9864
-	ld de, $1F
+	ld hl, wTilemapBuffer + $25
+	ld de, $0B
 
 	; top border
 	ld a, $11
@@ -604,8 +604,8 @@ Render1L2DWallMiddle:
 
 Render1L3DWallMiddle:
 	ld b, h
-	ld hl, $9884
-	ld de, $1F
+	ld hl, wTilemapBuffer + $31
+	ld de, $0B
 
 	; top border
 	ld a, $11
@@ -631,10 +631,10 @@ Render1L3DWallMiddle:
 
 Render2DWall:
 	ld b, h         
-	ld hl, $9866 ; address at start of dungeon screen
+	ld hl, wTilemapBuffer + $27
 	ld a, $11 ; store tile value to update
 	ld c, 5 ; number of rows to update
-	ld de, $1A ; store offset constant for next row  
+	ld de, $06 ; store offset constant for next row  
 	
 	; render top border
 	REPT 6
@@ -666,9 +666,9 @@ Render2DWall:
 
 Render1R1DWallMiddle:
 	ld b, h
-	ld hl, $984D
+	ld hl, wTilemapBuffer + $22
 	ld [hl], $1B
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0B
 	REPT 8
@@ -678,7 +678,7 @@ Render1R1DWallMiddle:
 
 	ld [hl], $19
 
-	ld hl, $986C
+	ld hl, wTilemapBuffer + $2D
 	ld [hl], $1B
 
 	ld a, $0F
@@ -694,8 +694,8 @@ Render1R1DWallMiddle:
 
 Render1R2DWallMiddle:
 	ld b, h
-	ld hl, $986C
-	ld de, $1F
+	ld hl, wTilemapBuffer + $2D
+	ld de, $0B
 
 	; top border
 	ld a, $11
@@ -721,8 +721,8 @@ Render1R2DWallMiddle:
 
 Render1R3DWallMiddle:
 	ld b, h
-	ld hl, $988C
-	ld de, $1F
+	ld hl, wTilemapBuffer + $39
+	ld de, $0B
 
 	; top border
 	ld a, $11
@@ -748,9 +748,9 @@ Render1R3DWallMiddle:
 
 Render1L2DWallRight:
 	ld b, h
-	ld hl, $9886
+	ld hl, wTilemapBuffer + $33
 	ld [hl], $13
-	ld de, $20
+	ld de, $0C
 
 	ld a, $1E
 	REPT 3
@@ -766,9 +766,9 @@ Render1L2DWallRight:
 
 Render1L3DWallRight:
 	ld b, h
-	ld hl, $9886
+	ld hl, wTilemapBuffer + $33
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $1D
 	REPT 3
@@ -784,10 +784,10 @@ Render1L3DWallRight:
 
 Render3DWall:
 	ld b, h         
-	ld hl, $9887 ; address at start of dungeon screen
+	ld hl, wTilemapBuffer + $34 ; address at start of dungeon screen
 	ld a, $11 ; store tile value to update
 	ld c, 3 ; number of rows to update
-	ld de, $1C ; store offset constant for next row  
+	ld de, $08 ; store offset constant for next row  
 	
 	; render top border
 	REPT 4
@@ -820,9 +820,9 @@ Render3DWall:
 
 Render1R2DWallLeft:
 	ld b, h
-	ld hl, $988B
+	ld hl, wTilemapBuffer + $38
 	ld [hl], $16
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0E
 	REPT 3
@@ -838,9 +838,9 @@ Render1R2DWallLeft:
 
 Render1R3DWallLeft:
 	ld b, h
-	ld hl, $988B
+	ld hl, wTilemapBuffer + $38
 	ld [hl], $11
-	ld de, $20
+	ld de, $0C
 
 	ld a, $0D
 	REPT 3
