@@ -35,6 +35,8 @@ DrawTypewriterText::
 ; Draw text to tilemap all at once. Handles format control characters.
 ; @param de: Source string.
 ;        hl: Where to write it to
+DrawTextUnsafe::
+    jr DrawText.loop
 DrawText::
     call WaitUntilVBlank
 .loop

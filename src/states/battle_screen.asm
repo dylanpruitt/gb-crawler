@@ -496,7 +496,7 @@ PromotePlayer:
 	call ClearBottomUI
 	ret
 
-DrawCursor:
+DrawCursor::
 	ld hl, STARTOF(OAM) + 64
 	ld a, 112 + 16 ; Y
 	ld [hli], a
@@ -508,7 +508,7 @@ DrawCursor:
 	ld [hli], a ; attributes
 	ret
 
-HideCursor:
+HideCursor::
 	ld hl, STARTOF(OAM) + 64
 	xor a
 	ld [hli], a
