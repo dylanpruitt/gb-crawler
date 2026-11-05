@@ -1,6 +1,7 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
 INCLUDE "src/utils/cursor_macros.asm"
+INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Header", ROM0[$100]
 
@@ -83,15 +84,15 @@ WaitVBlank:
 	ld hl, $9A22
 	call DrawTextUnsafe
 
+	; During the first (blank) frame, initialize display registers
+	set_palette %10000000, Palettes.dungeonA1
+	set_palette %10001000, Palettes.monochromeUI
+
     ; Turn the LCD on
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
 
-    ; During the first (blank) frame, initialize display registers
-    ld a, %11100100
-    ld [rBGP], a
-    ld a, %11100100
-    ld [rOBP0], a
+    
 
 TitleScreenLoop:
     ld a, [rLY]
