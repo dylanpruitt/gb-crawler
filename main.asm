@@ -85,8 +85,9 @@ WaitVBlank:
 	call DrawTextUnsafe
 
 	; During the first (blank) frame, initialize display registers
-	set_palette %10000000, Palettes.dungeonA1
-	set_palette %10001000, Palettes.monochromeUI
+	set_bg_palette %10000000, Palettes.dungeonA1
+	set_bg_palette %10001000, Palettes.monochromeUI
+	set_obj_palette %10000000, Palettes.monochromeUI
 
     ; Turn the LCD on
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
