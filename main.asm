@@ -131,8 +131,22 @@ CheckDown:
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
-	jr z, TitleScreenLoop
+	jr z, CheckSelect
 	jp Init
+CheckSelect:
+	ld a, [wNewKeys]
+	and a, PAD_SELECT
+	jr z, TitleScreenLoop
+
+	bg_palette_fade_in %10000000
+
+	ld a, 10
+	ld [wVBlankCount], a
+	call WaitForVBlankLoop
+
+	bg_palette_fade_out %10000000, Palettes.monochromeUI
+
+	jp TitleScreenLoop
 	
 Text:
 	setcharmap main
