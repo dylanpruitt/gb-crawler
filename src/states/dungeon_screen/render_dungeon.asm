@@ -260,9 +260,21 @@ UpdateWTilemapBuffer:
 	ld a, LOW(wTilesToRender + $04)
     ld l, a
     ld a, [hl]
-    add a, a ; Check bit 7 for solidity
-	jr nc, .render1L2DRight
+    cp TNONE
+	jr z, .render1L2DRight
+	cp TWALL
+	jr nz, .check2DKeyDoor
 	call Render2DWall
+	jp .render1R1DMiddle
+	.check2DKeyDoor
+	cp TDOORKEY
+	jr nz, .check2DOpenDoor
+	call Render2DKeyDoorWall
+	jp .render1R1DMiddle
+	.check2DOpenDoor
+	cp TDOOROPEN
+	jr nz, .render1L1DMiddle
+	call Render2DOpenDoorWall
 	jp .render1R1DMiddle
 
 	; notation is a little confusing - render right side of wall
@@ -792,6 +804,116 @@ Render2DWall:
 	REPT 6
 	ld [hl+], a        
 	ENDR
+	ld h, b          
+
+	ret
+
+Render2DKeyDoorWall:
+	ld b, h         
+	ld hl, wTilemapBuffer + $27
+	ld a, $11 ; store tile value to update
+	ld c, 5 ; number of rows to update
+	ld de, $06 ; store offset constant for next row  
+	
+	; render top border
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	; render wall
+	add hl, de         
+	ld a, $0B         
+	
+	.loop
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	add hl, de         
+	dec c	        
+	jr nz, .loop
+
+	; render bottom border
+	ld a, $12         		
+
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	; render door
+	ld hl, wTilemapBuffer + $34
+	ld a, $51
+	REPT 4
+		ld [hl+], a
+	ENDR
+
+	ld de, $09
+	ld hl, wTilemapBuffer + $40
+	REPT 4
+		ld a, $0F
+		ld [hl+], a
+		ld a, $0B
+		ld [hl+], a
+		ld [hl+], a
+		ld a, $1F
+		ld [hl], a
+		add hl, de
+	ENDR
+
+	ld h, b          
+
+	ret
+
+Render2DOpenDoorWall:
+	ld b, h         
+	ld hl, wTilemapBuffer + $27
+	ld a, $11 ; store tile value to update
+	ld c, 5 ; number of rows to update
+	ld de, $06 ; store offset constant for next row  
+	
+	; render top border
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	; render wall
+	add hl, de         
+	ld a, $0B         
+	
+	.loop
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	add hl, de         
+	dec c	        
+	jr nz, .loop
+
+	; render bottom border
+	ld a, $12         		
+
+	REPT 6
+	ld [hl+], a        
+	ENDR
+
+	; render door
+	ld hl, wTilemapBuffer + $34
+	ld a, $51
+	REPT 4
+		ld [hl+], a
+	ENDR
+
+	ld de, $09
+	ld hl, wTilemapBuffer + $40
+	ld a, $53
+	REPT 4
+		ld [hl+], a
+		ld [hl+], a
+		ld [hl+], a
+		ld [hl], a
+		add hl, de
+	ENDR
+
 	ld h, b          
 
 	ret
