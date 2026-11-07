@@ -18,5 +18,6 @@ make:
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
+	rgbgfx -o assets/chest.2bpp assets/chest.png -u
 	rgblink -o crawler.gb obj/main.o obj/input.o obj/utils.o obj/palette_data.o obj/cursor.o obj/save_game.o obj/dungeon.o obj/dungeon_screen.o obj/render_dungeon.o obj/text_utils.o obj/vblank_utils.o obj/battle_screen.o obj/battle_utils.o obj/map_screen.o obj/map_screen_tilemap.o -n crawler.sym -t
 	rgbfix -v -p 0xFF -m 0x1B -r 0x02 -C crawler.gb

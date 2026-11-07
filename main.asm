@@ -27,8 +27,11 @@ WaitVBlank:
     call MemCopy
 
     ld de, CursorSprite
-    ld hl, $8000 + GoblinSpriteEnd - GoblinSprite
     ld bc, CursorSpriteEnd - CursorSprite
+    call MemCopy
+
+    ld de, ChestTiles
+    ld bc, ChestTilesEnd - ChestTiles
     call MemCopy
 
     ld de, Tiles
@@ -89,6 +92,17 @@ WaitVBlank:
 	set_bg_palette %10001000, Palettes.monochromeUI
 	set_obj_palette %10000000, Palettes.monochromeUI
 
+	ld a, 1
+	ld [rVBK], a
+
+	ld de, TilemapAttr
+    ld hl, $9800
+    ld bc, TilemapAttrEnd - TilemapAttr
+    call MemCopy
+
+	ld a, 0
+	ld [rVBK], a
+
     ; Turn the LCD on
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
@@ -138,13 +152,13 @@ CheckSelect:
 	and a, PAD_SELECT
 	jr z, TitleScreenLoop
 
-	bg_palette_fade_in %10000000
+	bg_palette_fade_in %10001000
 
 	ld a, 10
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
 
-	bg_palette_fade_out %10000000, Palettes.monochromeUI
+	bg_palette_fade_out %10001000, Palettes.dungeonA2
 
 	jp TitleScreenLoop
 	
