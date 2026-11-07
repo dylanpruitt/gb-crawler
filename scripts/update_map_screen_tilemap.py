@@ -19,6 +19,10 @@ def main():
 						hex_chars_to_write += "$09, "
 					if ch == " ":
 						hex_chars_to_write += "$00, "
+					if ch == "K":
+						hex_chars_to_write += "$50, "
+					if ch == "O":
+						hex_chars_to_write += "$0B, "
 				dungeon_map += f"	DB $00, $04, {hex_chars_to_write}$08, $00, 0,0,0,0,0,0,0,0,0,0,0,0\n"
 
 	# read tilemap file, stripping out what would be rendered for the map

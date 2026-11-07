@@ -11,6 +11,8 @@ DEF STRING_POINTER_FMT_CHAR EQU $84
 newcharmap Dungeon
 charmap " ", TNONE
 charmap "#", TWALL
+charmap "K", TDOORKEY
+charmap "O", TDOOROPEN
 
 setcharmap main
 charmap " ", 0
