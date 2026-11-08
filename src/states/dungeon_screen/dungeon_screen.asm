@@ -37,7 +37,6 @@ Init::
     ld [wPlayerDirection], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
-    ld [wGameState], a
     ld [wPlayer.xp], a
     ld [wPlayer.gold], a
     ld [wLastPlayerPtr], a
@@ -306,6 +305,3 @@ TilemapAttr::
 	DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 	DB 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 TilemapAttrEnd::
-
-SECTION "Globals", WRAM0
-wGameState: db
