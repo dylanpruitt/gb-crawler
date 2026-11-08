@@ -8,6 +8,7 @@ wCheckSum3:: db ; should be D1 if initialized
 wSPlayerPosition:: db
 wSPlayerDirection:: db
 wSStepsUntilBattle:: db
+wSDungeonKeys:: db
 wSPlayerHP:: db
 wSPlayerMaxHP:: db
 wSPlayerAtk:: db
@@ -37,6 +38,8 @@ SetSaveData::
     ld [wSPlayerDirection], a
     ld a, [wStepsUntilBattle]
     ld [wSStepsUntilBattle], a
+    ld a, [wDungeonKeys]
+    ld [wSDungeonKeys], a
 
     ld a, [wPlayer.hp] ; save player stats
     ld [wSPlayerHP], a
@@ -85,6 +88,8 @@ LoadSaveData::
     ld [wPlayerDirection], a
     ld a, [wSStepsUntilBattle]
     ld [wStepsUntilBattle], a
+    ld a, [wSDungeonKeys]
+    ld [wDungeonKeys], a
 
     ld a, [wSPlayerHP] ; load player stats
     ld [wPlayer.hp], a

@@ -4,6 +4,7 @@ SECTION "Dungeon Variables", WRAM0
 wPlayerPosition:: db
 wPlayerDirection:: db
 wStepsUntilBattle:: db
+wDungeonKeys:: db
 
 SECTION "Dungeon", ROM0, ALIGN[8]
 DungeonMap::
@@ -16,7 +17,7 @@ DungeonMap::
     db "################"
     db "##  O###########"
     db "## #############"
-    db "#    ###########"
+    db "#  K ###########"
     db "### ############"
     db "##  ############"
     db "#      #########"

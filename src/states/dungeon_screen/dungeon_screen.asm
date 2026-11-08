@@ -33,6 +33,7 @@ Init::
 	ld [wStepsUntilBattle], a
 
     xor a
+    ld [wDungeonKeys], a
     ld [wPlayerDirection], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
@@ -46,6 +47,7 @@ Init::
     ld [wPlayer.atk], a
 
     ld a, 8
+    ld [wDungeonKeys], a
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
@@ -137,8 +139,8 @@ Up:
 	ld l, a
 	ld b, a ; temporarily store offset position to check collision
 	ld a, [hl]
-	add a, a
-	jr c, Main
+	cp 0
+	jp nz, HandleSolidTileInteract
 
 	ld a, [wStepsUntilBattle]
 	cp 0
@@ -215,6 +217,41 @@ CheckStart:
 	and a, PAD_START
 	jp z, Main
 	call SetSaveData
+	jp Main
+
+HandleSolidTileInteract:
+	cp TDOORKEY
+	jr nz, .end
+
+	ld a, [wDungeonKeys]
+	cp 0
+	jr z, .noKeys
+	dec a
+	ld [wDungeonKeys], a
+
+	ld a, TDOOROPEN
+	ld [hl], a
+
+	ld de, DungeonText.doorOpen
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	
+	call WaitUntilVBlank
+	call ClearBottomUI
+
+	ld a, 1
+	ld [wShouldRender], a
+	jp Main
+	.noKeys
+	ld de, DungeonText.noKeys
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	call WaitUntilVBlank
+	call ClearBottomUI
+	.end
 	jp Main
 
 Tiles:: INCBIN "assets/tileset.2bpp"
