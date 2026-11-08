@@ -6,6 +6,7 @@ wEnemy::
 	.def:: db
 	.xp:: db
 	.gold:: db
+	.metasprite:: dw
 
 wPlayer::
 	.hp:: db

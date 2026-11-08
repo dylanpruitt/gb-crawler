@@ -26,6 +26,11 @@ MACRO enemy
 	ld [wMonsterPtr], a
 	ld a, LOW(\6)
 	ld [wMonsterPtr+1], a
+
+	ld a, HIGH(\7) ; metasprite
+	ld [hli], a
+	ld a, LOW(\7)
+	ld [hl], a
 ENDM
 
 InitInventory::
@@ -49,23 +54,23 @@ InitInventory::
 ; Initializes enemy state. Uses hl to set wEnemy stats.
 ; @param a: enemy ID
 InitEnemy::
-; enemy macro params: HP, atk, def, xp, gold, ptr to name
+; enemy macro params: HP, atk, def, xp, gold, ptr to name, ptr to metasprite
 cp 0
 jr nz, .enemy2
-enemy 2, 1, 0, 1, 1, MonsterText.goblin
+enemy 2, 1, 0, 1, 1, MonsterText.goblin, GoblinMetasprite
 ret
 .enemy2
 cp 1
 jr nz, .enemy3
-enemy 5, 3, 1, 3, 2, MonsterText.brute
+enemy 5, 3, 1, 3, 2, MonsterText.brute, GoblinMetasprite
 ret
 .enemy3
 cp 2
 jr nz, .enemy4
-enemy 2, 1, 0, 1, 3, MonsterText.goblin
+enemy 2, 1, 0, 1, 3, MonsterText.goblin, GoblinMetasprite
 ret
 .enemy4
-enemy 2, 1, 0, 10, 10, MonsterText.goblin
+enemy 2, 1, 0, 10, 10, MonsterText.goblin, GoblinMetasprite
 ret
 
 XPToNext:: db $00, $05, $20, $45, $80
