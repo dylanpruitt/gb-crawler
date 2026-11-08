@@ -2,6 +2,7 @@ INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/metasprite_macros.asm"
+INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Logic", ROM0
 
@@ -45,7 +46,12 @@ SECTION "Battle Logic", ROM0
 
 InitBattle::
 	call WaitUntilVBlank
-	call DrawEnemySprite
+	; draw enemy sprite
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	render_metasprite 0, 72+16, 56+8
+
+	set_obj_palette %10000000, Palettes.allBlack
+	obj_palette_fade_out %10000000, Palettes.enemyGoblin
 
 	xor a
 	ld [wCursor], a
@@ -352,14 +358,17 @@ PlayerDefend:
 	call DrawTypewriterText
 	call WaitForAPress
 	call ClearBottomUI
-	jr EnemyAttack
+	jp EnemyAttack
 
 CheckEnemyDied:
 	ld a, [wEnemy.hp]
 	cp 0
 	jp nz, EnemyAttack
 
-	call FlashOutEnemy
+	; fade out enemy metasprite
+	obj_palette_fade_in %10000000
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
 
 	ld a, 1
 	ld [wRepeatEnabled], a
@@ -451,7 +460,7 @@ PromotePlayer:
 	call DrawTypewriterText
 
 	ld a, [wPlayer.maxHP]
-	add $07
+	add $03
 	daa
 	ld [wPlayer.hp], a
 	ld a, [wPlayer.atk]
@@ -464,73 +473,3 @@ PromotePlayer:
 	call WaitForAPress
 	call ClearBottomUI
 	ret
-
-DrawEnemySprite:
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	render_metasprite 0, 72+16, 56+8
-
-	ld a, %00000000
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %00000100
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %00100100
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %11100100
-    ld [rOBP0], a
-
-	ret
-
-FlashOutEnemy:
-	ld a, %11111100
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %11100100
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %01000000
-    ld [rOBP0], a
-
-    ld a, 4
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
-
-    ld a, %00000000
-    ld [rOBP0], a
-
-    ld hl, STARTOF(OAM)
-	REPT 16
-		xor a
-		ld [hli], a
-		ld [hl], a
-		ld a, l
-		add 3
-		ld l, a
-	ENDR
-
-    ld a, %11100100
-    ld [rOBP0], a
-
-    ret

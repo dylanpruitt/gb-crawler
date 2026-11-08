@@ -2,7 +2,6 @@ INCLUDE "src/constants.inc"
 
 ; adapted from https://gbdev.io/gb-asm-tutorial/part3/sprites-metasprites.html
 ; metasprite data contains Y offset from start, X offset from start, tile index, tile attributes
-; TODO: also specify palette on metasprites?
 SECTION "Metasprite Data", ROM0
 
 GoblinMetasprite::
