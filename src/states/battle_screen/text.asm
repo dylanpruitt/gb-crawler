@@ -2,18 +2,9 @@ INCLUDE "src/charmap.inc"
 
 SECTION "Battle Text", ROM0
 
-ItemText::
-	.herb:: db "herb", "<END>"
-	.repel:: db "repel", "<END>"
-	.bomb:: db "bomb", "<END>"
 MonsterText::
 	.goblin:: db "goblin", "<END>"
 	.brute:: db "brute", "<END>"
-TextLookup::
-	.item::
-	dw ItemText.herb
-	dw ItemText.repel
-	dw ItemText.bomb
 
 BattleText::
 	setcharmap main

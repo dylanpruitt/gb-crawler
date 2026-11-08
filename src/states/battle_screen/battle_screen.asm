@@ -1,6 +1,7 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/utils/cursor_macros.asm"
+INCLUDE "src/utils/item_macros.asm"
 INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
@@ -246,7 +247,26 @@ HandleItemPickerBPress: ; player can press B to cancel/return to main command me
 HandleItemPickerAPress:
 	ld a, [wNewKeys]
     and a, PAD_A
-    jp nz, PlayerAttack
+    jp z, PickingItem.loop
+
+    ; set hl to wInventory item index based off wCursor
+    ; a added to itself so offset will go to the right index
+    ; ex. wCursor=1 -> add 2 to get item index of next item
+    ld hl, wInventory
+    ld a, [wCursor]
+    add a
+    add l
+    ld l, a
+
+    ld a, [hl]
+    cp INONE
+    jp z, PickingItem.loop
+
+   	push hl
+    hide_cursor
+    pop hl
+
+    use_item IN_BATTLE
 	jp PickingItem.loop
 
 ; sets b to 1 if player has items, sets b to 0 otherwise

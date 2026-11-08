@@ -1,9 +1,27 @@
+DEF IN_DUNGEON EQU $00
+DEF IN_BATTLE EQU $01
 
-; Logic for player to use items during battle.
+; Logic for player to use items during battle. Assumes this won't be called on an item with INONE.
 ; @param hl: item index in wInventory
 ; @param 1: 1 if using item in battle, 0 if using item in dungeon
 MACRO use_item
 	ld a, [hl]
+	push hl
+
+	; set wItemText to point to item name
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
+	; print message about using item
+	ld de, ItemText.use
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
 
 	cp IHERB
 	jr nz, .repel
@@ -15,7 +33,7 @@ MACRO use_item
 	jr nz, .bomb
 
 	ld a, \1
-	cp 1
+	cp IN_BATTLE
 	jr nz, .repel_dungeon
 	use_repel_battle
 	jr .updateItemCount
@@ -28,7 +46,7 @@ MACRO use_item
 	jr nz, .updateItemCount
 
 	ld a, \1
-	cp 1
+	cp IN_BATTLE
 	jr nz, .bomb_dungeon
 	use_bomb_battle
 	jr .updateItemCount
@@ -38,6 +56,7 @@ MACRO use_item
 
 	; get item count and decrement - if new count is 0 set item to INONE
 	.updateItemCount
+	pop hl
 	inc hl
 	ld a, [hl]
 	dec a
@@ -50,25 +69,29 @@ MACRO use_item
 	ld [hl], a
 
 	.end
+	call WaitForAPress
 ENDM
 
 ; Heal player for 15 HP.
 MACRO use_herb
-	; TODO print message for herb
-
-	ld a, wPlayer.hp
+	ld a, [wPlayer.maxHP]
+	ld c, a
 	ld b, 15
-	ld c, wPlayer.maxHP
+	ld a, [wPlayer.hp]
 	call HighBoundAdd
 
-	; TODO print message for heal
+	ld de, ItemText.useHerb
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
 ENDM
 
 ; Deal damage to an enemy.
 MACRO use_bomb_battle
 	; TODO print message for bomb
 
-	ld a, wEnemy.hp
+	ld a, [wEnemy.hp]
 	ld b, 6
 	call LowBoundSub
 
