@@ -267,7 +267,7 @@ HandleItemPickerAPress:
     pop hl
 
     use_item IN_BATTLE
-	jp PickingItem.loop
+	jp CheckEnemyDied
 
 ; sets b to 1 if player has items, sets b to 0 otherwise
 CheckPlayerInventory:

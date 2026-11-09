@@ -8,10 +8,11 @@ MACRO use_item
 	ld a, [hl]
 	push hl
 
-	; set wItemText to point to item name
+	; get offset address in TextLookup, then go there to find the item name
 	ld hl, TextLookup.item
 	add l
 	ld l, a
+	; set wItemText to point to item name
 	ld a, [hli]
 	ld [wItemText+1], a
 	ld a, [hl]
@@ -22,6 +23,10 @@ MACRO use_item
 	ld hl, $99C1
 	call DrawTypewriterText
 	call WaitForAPress
+
+	pop hl
+	ld a, [hl]
+	push hl
 
 	cp IHERB
 	jr nz, .repel
@@ -69,7 +74,6 @@ MACRO use_item
 	ld [hl], a
 
 	.end
-	call WaitForAPress
 ENDM
 
 ; Heal player for 15 HP.
