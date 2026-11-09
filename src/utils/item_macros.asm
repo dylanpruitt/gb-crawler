@@ -83,6 +83,7 @@ MACRO use_herb
 	ld b, 15
 	ld a, [wPlayer.hp]
 	call HighBoundAdd
+	ld [wPlayer.hp], a
 
 	ld de, ItemText.useHerb
 	ld hl, $99C1
