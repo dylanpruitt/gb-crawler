@@ -217,12 +217,15 @@ UpdateWTilemapBuffer:
 	jp .render1L
 	.checkKeyDoor
 	cp TDOORKEY
-	jr nz, .checkOpenDoor
+
+	; TODO: l is not tile position in dungeon map - need util to get this!
+	ld b, l
+	call CheckKeyDoorUnlocked
+	ld a, c
+	jr nz, .renderOpenDoor
 	call Render1DKeyDoorWall
 	jp .render1L
-	.checkOpenDoor
-	cp TDOOROPEN
-	jr nz, .render1L1DMiddle
+	.renderOpenDoor
 	call Render1DOpenDoorWall
 	jp .render1L
 

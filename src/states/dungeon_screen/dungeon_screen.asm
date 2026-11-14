@@ -41,6 +41,11 @@ Init::
     ld [wPlayer.gold], a
     ld [wLastPlayerPtr], a
 
+    ld hl, wUnlockedTiles
+    ld [hli], a
+    ld [hli], a
+    ld [hli], a
+
     inc a
     ld [wPlayer.level], a
     ld [wPlayer.atk], a
@@ -222,14 +227,20 @@ HandleSolidTileInteract:
 	cp TDOORKEY
 	jr nz, .end
 
+	call CheckKeyDoorUnlocked
+	ld a, c
+	; exit early if door is unlocked
+	cp 1
+	jp z, Main
+
+	; otherwise, use a key to unlock door
 	ld a, [wDungeonKeys]
 	cp 0
 	jr z, .noKeys
 	dec a
 	ld [wDungeonKeys], a
 
-	ld a, TDOOROPEN
-	ld [hl], a
+	call UnlockDoor
 
 	ld de, DungeonText.doorOpen
 	ld hl, $99C1
