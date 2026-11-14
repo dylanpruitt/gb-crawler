@@ -218,10 +218,11 @@ UpdateWTilemapBuffer:
 	.checkKeyDoor
 	cp TDOORKEY
 
-	; TODO: l is not tile position in dungeon map - need util to get this!
-	ld b, l
+	call GetPlayerFacingTile
+	ld b, a
 	call CheckKeyDoorUnlocked
 	ld a, c
+	cp 0
 	jr nz, .renderOpenDoor
 	call Render1DKeyDoorWall
 	jp .render1L

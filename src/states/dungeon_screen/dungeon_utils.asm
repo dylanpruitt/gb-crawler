@@ -1,3 +1,5 @@
+INCLUDE "src/constants.inc"
+
 SECTION "Dungeon Utils", ROM0
 
 ; @param b: key door position
@@ -32,3 +34,35 @@ UnlockDoor::
 	.skip
 	inc hl
 	jr .next
+
+
+; @return a: position of tile player is facing
+GetPlayerFacingTile::
+	ld a, [wPlayerPosition]
+	ld b, a
+	ld a, [wPlayerDirection]
+
+	cp a, DNORTH
+	jr nz, .west
+	ld a, b
+	sub a, $10
+	ret
+
+	.west
+	cp a, DWEST
+	jr nz, .south
+	ld a, b
+	dec a
+	ret
+
+	.south
+	cp a, DSOUTH
+	jr nz, .east
+	ld a, b
+	add a, $10
+	ret
+
+	.east
+	ld a, b
+	inc a
+	ret

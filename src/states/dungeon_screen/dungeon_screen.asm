@@ -107,36 +107,8 @@ Up:
 	ld a, $01
 	ld [wShouldRender], a
 
-	; store offset player position in a
-	ld a, [wPlayerPosition]
-	ld b, a ; b is used multiple times in this function to temporarily hold the value of a
-	ld a, [wPlayerDirection]
+	call GetPlayerFacingTile
 
-	cp a, DNORTH
-	jr nz, .west
-	ld a, b
-	sub a, $10
-	jr .collision
-
-	.west
-	cp a, DWEST
-	jr nz, .south
-	ld a, b
-	dec a
-	jr .collision
-
-	.south
-	cp a, DSOUTH
-	jr nz, .east
-	ld a, b
-	add a, $10
-	jr .collision
-
-	.east
-	ld a, b
-	inc a
-
-	.collision
 	ld hl, DungeonMap
 	; check collision
 	ld h, HIGH(DungeonMap)
