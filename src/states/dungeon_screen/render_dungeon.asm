@@ -217,7 +217,8 @@ UpdateWTilemapBuffer:
 	jp .render1L
 	.checkKeyDoor
 	cp TDOORKEY
-
+	; TODO: jump to TROOM check
+	jr nz, .render1L1DMiddle
 	call GetPlayerFacingTile
 	ld b, a
 	call CheckKeyDoorUnlocked
@@ -272,12 +273,17 @@ UpdateWTilemapBuffer:
 	jp .render1R1DMiddle
 	.check2DKeyDoor
 	cp TDOORKEY
-	jr nz, .check2DOpenDoor
+	; TODO: jump to TROOM check
+	jr nz, .render1R1DMiddle
+	call GetPlayerFacingTile2D
+	ld b, a
+	call CheckKeyDoorUnlocked
+	ld a, c
+	cp 0
+	jr nz, .render2DOpenDoor
 	call Render2DKeyDoorWall
 	jp .render1R1DMiddle
-	.check2DOpenDoor
-	cp TDOOROPEN
-	jr nz, .render1L1DMiddle
+	.render2DOpenDoor
 	call Render2DOpenDoorWall
 	jp .render1R1DMiddle
 

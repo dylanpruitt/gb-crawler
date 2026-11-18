@@ -197,7 +197,7 @@ CheckStart:
 
 HandleSolidTileInteract:
 	cp TDOORKEY
-	jr nz, .end
+	jr nz, .room
 
 	call CheckKeyDoorUnlocked
 	ld a, c
@@ -233,6 +233,22 @@ HandleSolidTileInteract:
 
 	call WaitUntilVBlank
 	call ClearBottomUI
+	jp Main
+
+	.room
+	cp TROOM
+	jr nz, .end
+
+	ld a, $80
+	ld [wTilesToRender+7], a
+	ld [wTilesToRender+9], a
+	ld [wTilesToRender+10], a
+	call RenderDungeonView
+
+	ld de, DungeonText.noKeys
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
 	.end
 	jp Main
 

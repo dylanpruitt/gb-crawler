@@ -12,7 +12,7 @@ newcharmap Dungeon
 charmap " ", TNONE
 charmap "#", TWALL
 charmap "K", TDOORKEY
-charmap "O", TDOOROPEN
+charmap "!", TROOM
 
 setcharmap main
 charmap " ", 0

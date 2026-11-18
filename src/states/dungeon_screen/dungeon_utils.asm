@@ -66,3 +66,34 @@ GetPlayerFacingTile::
 	ld a, b
 	inc a
 	ret
+
+; @return a: position of tile player is facing, but two tiles out
+GetPlayerFacingTile2D::
+	ld a, [wPlayerPosition]
+	ld b, a
+	ld a, [wPlayerDirection]
+
+	cp a, DNORTH
+	jr nz, .west
+	ld a, b
+	sub a, $20
+	ret
+
+	.west
+	cp a, DWEST
+	jr nz, .south
+	ld a, b
+	sub a, $02
+	ret
+
+	.south
+	cp a, DSOUTH
+	jr nz, .east
+	ld a, b
+	add a, $20
+	ret
+
+	.east
+	ld a, b
+	add a, $02
+	ret

@@ -2,7 +2,7 @@
 DEF TNONE EQU $00 ; empty tile
 DEF TWALL EQU $80 ; wall tile - bit 7 is checked for solidity so anything >= $80 will be rendered
 DEF TDOORKEY EQU $81 ; key door
-DEF TDOOROPEN EQU $82 ; unopened chest
+DEF TROOM EQU $82 ; chest room
 
 ; Directions
 DEF DNORTH EQU $00
