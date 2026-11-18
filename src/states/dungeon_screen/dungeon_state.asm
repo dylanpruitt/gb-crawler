@@ -6,6 +6,7 @@ wPlayerDirection:: db
 wStepsUntilBattle:: db
 wDungeonKeys:: db
 wUnlockedTiles:: ds 3
+wEnteredRooms:: db
 
 SECTION "Dungeon Map", ROM0, ALIGN[8]
 DungeonMap::
@@ -20,7 +21,7 @@ DungeonMap::
     db "## #############"
     db "#  K ###########"
     db "### ############"
-    db "##  ############"
+    db "##! ############"
     db "#      #########"
     db "# #  ###########"
     db "# # ############"

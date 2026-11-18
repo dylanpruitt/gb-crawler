@@ -1,6 +1,7 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
 INCLUDE "src/utils/cursor_macros.asm"
+INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Dungeon State Logic", ROM0
 
@@ -237,7 +238,9 @@ HandleSolidTileInteract:
 
 	.room
 	cp TROOM
-	jr nz, .end
+	jp nz, .end
+
+	bg_palette_fade_in %10001000
 
 	ld a, $80
 	ld [wTilesToRender+7], a
@@ -245,10 +248,14 @@ HandleSolidTileInteract:
 	ld [wTilesToRender+10], a
 	call RenderDungeonView
 
-	ld de, DungeonText.noKeys
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
+	ld a, 20
+	ld [wVBlankCount], a
+	call WaitForVBlankLoop
+
+	bg_palette_fade_out %10001000, Palettes.dungeonA1
+
+	call HandleRoom
+
 	.end
 	jp Main
 
