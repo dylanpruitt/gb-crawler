@@ -13,11 +13,6 @@ HandleRoom::
 	cp 1
 	jp z, .alreadyVisited
 
-	ld de, DungeonText.chestKey
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-
 	ld a, 1
 	ld [wEnteredRooms], a
 
@@ -33,16 +28,28 @@ HandleRoom::
     ld de, ChestOpenMetasprite
 	render_metasprite 0, 72+16, 56+8
 
+	ld de, DungeonText.chestKey
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
+
 	ret
 
 	.alreadyVisited
+	ld de, ChestOpenMetasprite
+
+	set_obj_palette %10000000, Palettes.monochromeUI
+	render_metasprite 0, 72+16, 56+8
+
 	ld de, DungeonText.emptyChest
 	ld hl, $99C1
 	call DrawTypewriterText
 	call WaitForAPress
 
-	ld de, ChestOpenMetasprite
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
 
-	set_obj_palette %10000000, Palettes.monochromeUI
-	render_metasprite 0, 72+16, 56+8
 	ret

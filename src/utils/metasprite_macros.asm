@@ -19,10 +19,10 @@ ENDM
 MACRO render_metasprite
 	ld hl, STARTOF(OAM) + \1
 
-	.sprite
+	.sprite\@
 	ld a, [de]        ; once macro reads END_METASPRITE character, stop rendering
 	cp END_METASPRITE
-	jr z, .end
+	jr z, .end\@
 
 	add \2      ; set sprite Y position
 	ld [hli], a
@@ -41,9 +41,9 @@ MACRO render_metasprite
 	ld [hli], a
 	inc de
 
-	jr .sprite
+	jr .sprite\@
 
-	.end
+	.end\@
 ENDM
 
 ; @param de: metasprite address
@@ -51,10 +51,10 @@ ENDM
 MACRO hide_metasprite
 	ld hl, STARTOF(OAM) + \1
 
-	.sprite
+	.sprite\@
 	ld a, [de]        ; once macro reads END_METASPRITE character, stop rendering
 	cp END_METASPRITE
-	jr z, .end
+	jr z, .end\@
 
 	xor a   
 	ld [hli], a ; set sprite Y position
@@ -65,7 +65,7 @@ MACRO hide_metasprite
 	inc de
 	inc hl
 	inc hl
-	jr .sprite
+	jr .sprite\@
 
-	.end
+	.end\@
 ENDM
