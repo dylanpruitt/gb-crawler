@@ -1,5 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
+INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
@@ -107,6 +108,7 @@ WaitVBlank:
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
 
+    init_audio_engine
     
 
 TitleScreenLoop:

@@ -1,5 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
+INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/item_macros.asm"
 INCLUDE "src/utils/metasprite_macros.asm"
@@ -65,6 +66,8 @@ InitBattle::
 
 	call WaitForAPress
 
+	play_song SongBattle1
+
 InitCommandPhase: ; TODO update with better name - this is actually just setting UI for the cmd menu...
 	xor a
 	ld [wRepeatEnabled], a
@@ -115,6 +118,7 @@ CmdWaitForVBlank:
     cp 144
     jr c, CmdWaitForVBlank
 
+    call TickAudioEngine
     call UpdateKeys
 
 CmdCheckUp:
