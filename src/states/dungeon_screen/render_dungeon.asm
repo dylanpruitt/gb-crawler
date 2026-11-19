@@ -212,13 +212,16 @@ UpdateWTilemapBuffer:
     cp TNONE
 	jr z, .render1L1DMiddle
 	cp TWALL
-	jr nz, .checkKeyDoor
+	jr nz, .checkSpecialTile1D
 	call Render1DWall
 	jp .render1L
-	.checkKeyDoor
+	.checkSpecialTile1D
 	cp TDOORKEY
-	; TODO: jump to TROOM check
-	jr nz, .render1L1DMiddle
+	jr z, .renderDoor1D
+	cp TROOM
+	jr z, .renderOpenDoor
+
+	.renderDoor1D
 	call GetPlayerFacingTile
 	ld b, a
 	call CheckKeyDoorUnlocked
@@ -268,22 +271,25 @@ UpdateWTilemapBuffer:
     cp TNONE
 	jr z, .render1L2DRight
 	cp TWALL
-	jr nz, .check2DKeyDoor
+	jr nz, .checkSpecialTile2D
 	call Render2DWall
 	jp .render1R1DMiddle
-	.check2DKeyDoor
+	.checkSpecialTile2D
 	cp TDOORKEY
-	; TODO: jump to TROOM check
-	jr nz, .render1R1DMiddle
+	jr z, .renderDoor2D
+	cp TROOM
+	jr z, .renderOpenDoor2D
+
+	.renderDoor2D
 	call GetPlayerFacingTile2D
 	ld b, a
 	call CheckKeyDoorUnlocked
 	ld a, c
 	cp 0
-	jr nz, .render2DOpenDoor
+	jr nz, .renderOpenDoor2D
 	call Render2DKeyDoorWall
 	jp .render1R1DMiddle
-	.render2DOpenDoor
+	.renderOpenDoor2D
 	call Render2DOpenDoorWall
 	jp .render1R1DMiddle
 

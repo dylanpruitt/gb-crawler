@@ -6,7 +6,7 @@ SECTION "Room Logic", ROM0
 
 HandleRoom::
 	ld a, [wPlayerPosition]
-	cp $A3
+	cp $B5
 	ret nz
 
 	ld a, [wEnteredRooms]
