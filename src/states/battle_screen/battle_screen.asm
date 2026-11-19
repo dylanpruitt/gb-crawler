@@ -381,6 +381,8 @@ CheckEnemyDied:
 	cp 0
 	jp nz, EnemyAttack
 
+	stop_playing_audio
+
 	; fade out enemy metasprite
 	obj_palette_fade_in %10000000
 	get_metasprite_address_from_ptr wEnemy.metasprite
@@ -461,6 +463,8 @@ CheckPlayerDied:
 	ld a, [wPlayer.hp]
 	cp 0
 	jp nz, InitCommandPhase
+
+	stop_playing_audio
 
 	ld de, BattleText.gameOver
 	ld hl, $99C1
