@@ -4,6 +4,24 @@ INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
+SECTION "VBlank Interrupt", ROM0[$0040]
+VBlankInterrupt:
+    jp VBlankHandler
+
+SECTION "VBlank Handler", ROM0
+VBlankHandler:
+    push af
+    push de
+    push hl
+
+    call UpdateAudio
+
+    pop hl
+    pop de
+    pop af
+
+    reti
+
 SECTION "Header", ROM0[$100]
 
 	jp EntryPoint
@@ -12,10 +30,10 @@ SECTION "Header", ROM0[$100]
 
 EntryPoint::
 	; Do not turn the LCD off outside of VBlank
-WaitVBlank:
+	.waitVBlank
 	ld a, [rLY]
 	cp 144
-	jp c, WaitVBlank
+	jp c, .waitVBlank
 
 	; Turn the LCD off
 	ld a, 0
@@ -110,16 +128,15 @@ WaitVBlank:
 
     init_audio_engine
     
+    ld a, IF_VBLANK
+    ldh [rIE], a
+    xor a
+    ldh [rIF], a
+
+    ei
 
 TitleScreenLoop:
-    ld a, [rLY]
-    cp 144
-    jr nc, TitleScreenLoop
-WaitVBlank2:
-    ld a, [rLY]
-    cp 144
-    jr c, WaitVBlank2
-
+    halt
     call UpdateKeys
 CheckUp:
 	ld a, [wNewKeys]

@@ -6,10 +6,7 @@ INCLUDE "src/utils/palette_macros.asm"
 SECTION "Dungeon State Logic", ROM0
 
 Init::
-	ld a, [rLY]
-	cp 144
-	jp c, Init
-
+	halt
 	hide_cursor
 	; clear bottom border of UI
 	ld a, $06
@@ -84,14 +81,7 @@ Main::
     or a
 	call nz, ComputeTilesToRender
 
-	.wait
-    ld a, [rLY]
-    cp 144
-    jr nc, .wait
-WaitVBlank2:
-    ld a, [rLY]
-    cp 144
-    jr c, WaitVBlank2
+	halt
 
     ld a, [wShouldRender]
     or a

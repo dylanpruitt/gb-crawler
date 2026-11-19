@@ -2,6 +2,7 @@ INCLUDE "hardware.inc"
 INCLUDE "src/audio/macros.asm"
 
 SECTION "Audio Engine State", WRAM0
+wPlayingAudio:: db
 wTickRate:: db             ; every X VBlank cycles, handle a tick (1/16th note)
 wCounter:: db              ; counts down VBlank cycles until next tick
 wCh1TicksToHold:: db       ; counts down ticks to keep playing this note until the next one
@@ -14,16 +15,18 @@ wChannel2StartPointer:: dw
 wChannel2TmpPtr:: dw
 
 SECTION "Audio Engine", ROM0
-; this should be called during VBlank
-TickAudioEngine::
+UpdateAudio::
+    ; make sure audio is playing before continuing
+    ld a, [wPlayingAudio]
+    cp 0
+    ret z
+
     ld a, [wCounter] ; wait for tick
     cp 0
     jr z, HandleTick
 
     dec a
     ld [wCounter], a
-
-    .done
     ret
 
 HandleTick:
@@ -83,7 +86,8 @@ HandleTick:
     jr z, .ch2NextNote
     dec a
     ld [wCh2TicksToHold], a
-    jp TickAudioEngine.done
+
+    ret
 
     .ch2NextNote
     load_ptr_to_hl wChannel2Pointer
@@ -124,7 +128,7 @@ HandleTick:
     dec a
     ld [wCh2TicksToHold], a
 
-    jp TickAudioEngine.done
+    ret
 
 RestartCH1Loop:
     ld a, [wChannel1StartPointer]

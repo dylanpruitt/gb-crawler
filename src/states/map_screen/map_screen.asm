@@ -58,11 +58,6 @@ HandleMinimap::
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
 
-	.wait
-    ld a, [rLY]
-    cp 144
-    jr nc, .wait
-
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
     ret

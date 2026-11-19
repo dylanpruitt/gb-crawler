@@ -14,23 +14,14 @@ WaitForOneVBlank::
 ; Waits for wVBlankCount
 WaitForVBlankLoop::
 	.loop
-	ld a, [rLY]
-	cp 144
-	jr c, .loop ; wait until rLY >= 144 (in VBlank mode)
+	halt
 
     ld a, [wVBlankCount]
     dec a
     ld [wVBlankCount], a
     ret z
-
-    .loop2 ; wait until it's not VBlank, then keep looping
-	ld a, [rLY]
-	cp 144
-	jr nc, .loop2
     jr .loop
 
 WaitUntilVBlank::
-	ld a, [rLY]
-	cp 144
-	jr c, WaitUntilVBlank
+	halt
 	ret

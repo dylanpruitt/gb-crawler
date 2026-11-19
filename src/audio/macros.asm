@@ -3,6 +3,8 @@ INCLUDE "src/audio/constants.inc"
 MACRO init_audio_engine
     ld a, %10000011
     ld [rAUDENA], a
+    xor a
+    ld [wPlayingAudio], a
 ENDM
 
 ; shortcut to write note data to ROM
@@ -46,6 +48,8 @@ MACRO play_song
     ld [wCounter], a
     ld [wCh1TicksToHold], a
     ld [wCh2TicksToHold], a
+    inc a
+    ld [wPlayingAudio], a
     ; set channel pointers
     ld a, [hli]
     ld [wChannel1Pointer+1], a

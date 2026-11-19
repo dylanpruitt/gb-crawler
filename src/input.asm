@@ -11,10 +11,7 @@ SECTION "UpdateKeys", ROM0
 
 ; Waits for player to press A button during VBlank phase, then returns.
 WaitForAPress::
-    ld a, [rLY]
-    cp 144
-    jr c, WaitForAPress
-
+    halt
     call UpdateKeys
 
     ld a, [wNewKeys]

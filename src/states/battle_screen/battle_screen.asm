@@ -110,15 +110,7 @@ InitCommandPhase: ; TODO update with better name - this is actually just setting
 	ld [wCursor], a
 	draw_cursor 112, 64
 CommandPhase:
-	ld a, [rLY]
-    cp 144
-    jr nc, CommandPhase
-CmdWaitForVBlank:
-	ld a, [rLY]
-    cp 144
-    jr c, CmdWaitForVBlank
-
-    call TickAudioEngine
+	halt
     call UpdateKeys
 
 CmdCheckUp:
