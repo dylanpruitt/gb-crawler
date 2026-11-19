@@ -33,10 +33,7 @@ HandleRoom::
 	call DrawTypewriterText
 	call WaitForAPress
 
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	hide_metasprite 0
-
-	ret
+	jr .fade
 
 	.alreadyVisited
 	ld de, ChestOpenMetasprite
@@ -49,7 +46,17 @@ HandleRoom::
 	call DrawTypewriterText
 	call WaitForAPress
 
-	get_metasprite_address_from_ptr wEnemy.metasprite
+	jr .fade
+
+	.fade
+	ld de, ChestOpenMetasprite
+	bg_palette_fade_in %10001000
 	hide_metasprite 0
 
+	call ComputeTilesToRender
+	call RenderDungeonView
+	halt
+	call ClearBottomUI
+
+	bg_palette_fade_out %10001000, Palettes.dungeonA1
 	ret
