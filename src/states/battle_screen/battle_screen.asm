@@ -2,7 +2,6 @@ INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
-INCLUDE "src/utils/item_macros.asm"
 INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
@@ -262,7 +261,7 @@ HandleItemPickerAPress:
     hide_cursor
     pop hl
 
-    use_item IN_BATTLE
+    call UseItemBattle
 	jp CheckEnemyDied
 
 ; sets b to 1 if player has items, sets b to 0 otherwise

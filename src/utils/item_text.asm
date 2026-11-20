@@ -14,6 +14,8 @@ ItemText::
 		db "<END>"
 	.useHerb::
 		db "you heal 15 hp!", "<END>"
+	.useBomb::
+		db "you throw a bomb!", "<END>"
 
 TextLookup::
 	.item::
