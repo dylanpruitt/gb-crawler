@@ -35,8 +35,7 @@ UseItemBattle::
 	.repel
 	cp IREPEL
 	jr nz, .bomb
-	; TODO need to actually fill out useRepelBattle...
-	; call useRepelBattle
+	call useRepelBattle
 	jr .updateItemCount
 
 	.bomb
@@ -91,4 +90,10 @@ useBomb:
 	call DrawTypewriterText
 	call WaitForAPress
 	call ClearBottomUI
+	ret
+
+; Escape a battle without any reward.
+useRepelBattle:
+	ld a, 1
+	ld [wFleeing], a
 	ret

@@ -85,6 +85,11 @@ BattleText::
 		db "<LINE>"
 		db " battle!"
 		db "<END>"
+	.escape::
+		db "you escape the"
+		db "<LINE>"
+		db " battle!"
+		db "<END>"
 	.rewards::
 		db "gain "
 		db "<NUM>"

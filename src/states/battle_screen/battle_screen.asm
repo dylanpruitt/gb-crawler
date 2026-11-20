@@ -105,6 +105,7 @@ InitCommandPhase: ; TODO update with better name - this is actually just setting
 
 	xor a
 	ld [wDefending], a
+	ld [wFleeing], a
 	; init cursor
 	ld [wCursor], a
 	draw_cursor 112, 64
@@ -262,6 +263,10 @@ HandleItemPickerAPress:
     pop hl
 
     call UseItemBattle
+
+    ld a, [wFleeing]
+    cp 1
+    jp z, EscapeBattle
 	jp CheckEnemyDied
 
 ; sets b to 1 if player has items, sets b to 0 otherwise
@@ -492,3 +497,25 @@ PromotePlayer:
 	call WaitForAPress
 	call ClearBottomUI
 	ret
+
+EscapeBattle:
+	ld de, BattleText.escape
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	stop_playing_audio
+
+	; fade out enemy metasprite
+	obj_palette_fade_in %10000000
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
+
+	ld a, 1
+	ld [wRepeatEnabled], a
+
+	ld a, 10
+	ld [wStepsUntilBattle], a
+	
+	jp Main
