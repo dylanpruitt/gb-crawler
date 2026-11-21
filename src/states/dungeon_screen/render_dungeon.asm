@@ -13,10 +13,7 @@ RenderDungeonView::
 	call ClearBuffer
 	call UpdateWTilemapBuffer
 
-	; TODO hack for testing - makes sure render step starts exactly at $90
-	ld a, 2
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
+	call WaitUntilVBlank
 	call RenderWTilemapBuffer
 
 	xor a

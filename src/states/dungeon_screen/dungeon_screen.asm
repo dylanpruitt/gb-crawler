@@ -24,7 +24,7 @@ Init::
     jr .initUnsavedState
 
     .initGameState
-    ld a, $93
+    ld a, $D1
     ld [wPlayerPosition], a
 
     ld a, 10
@@ -32,7 +32,6 @@ Init::
 
     xor a
     ld [wDungeonKeys], a
-    ld [wPlayerDirection], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
@@ -48,8 +47,10 @@ Init::
     ld [wPlayer.level], a
     ld [wPlayer.atk], a
 
+    inc a
+    ld [wPlayerDirection], a
+
     ld a, 8
-    ld [wDungeonKeys], a
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
@@ -66,14 +67,7 @@ Init::
     ld [wRepeatEnabled], a
 
     call ComputeTilesToRender
-
-    ; waiting 2 VBlanks before render step is a hack
-    ; was starting render step at LY=$95 before and ending at LY=$02
-    ; so this makes sure it starts at the beginning of VBlank phase
-    ; to prevent it overshooting VBlank
-    ld a, 2
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
+    call WaitUntilVBlank
     call RenderDungeonView
 
 Main::
