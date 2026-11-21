@@ -158,6 +158,10 @@ HandleBPress:
 	ld hl, $99C1
 	call DrawText
 
+	ld de, DungeonText.numKeys
+	ld hl, $99CB
+	call DrawText
+
 	ld de, BattleText.xp
 	ld hl, $99E1
 	call DrawText

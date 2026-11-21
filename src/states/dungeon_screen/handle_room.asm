@@ -33,6 +33,10 @@ HandleRoom::
 	call DrawTypewriterText
 	call WaitForAPress
 
+	ld a, [wDungeonKeys]
+	inc a
+	ld [wDungeonKeys], a
+
 	jr .fade
 
 	.alreadyVisited
