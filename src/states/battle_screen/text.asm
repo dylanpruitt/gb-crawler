@@ -44,6 +44,9 @@ BattleText::
 	.hp::
 		db "hp <NUM>"
 		dw wPlayer.hp
+		db "<LINE>"
+		db "  /<NUM>"
+		dw wPlayer.maxHP
 		db "<END>"
 	.xp::
 		db "xp <NUM>"

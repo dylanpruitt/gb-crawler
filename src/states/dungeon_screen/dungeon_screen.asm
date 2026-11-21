@@ -154,7 +154,7 @@ CheckB:
     jp z, CheckSelect
 HandleBPress:
 	call ClearBottomUI
-	ld de, BattleText.hp
+	ld de, DungeonText.hp
 	ld hl, $99C1
 	call DrawText
 

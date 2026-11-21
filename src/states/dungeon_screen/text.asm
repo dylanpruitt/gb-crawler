@@ -8,3 +8,9 @@ DungeonText::
 	.noKeys:: db "no keys!", END_STRING_CHAR
 	.chestKey:: db "found a key!", END_STRING_CHAR
 	.emptyChest:: db "chest is empty!", END_STRING_CHAR
+	.hp::
+		db "hp <NUM>"
+		dw wPlayer.hp
+		db "/<NUM>"
+		dw wPlayer.maxHP
+		db "<END>"
