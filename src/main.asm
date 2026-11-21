@@ -171,15 +171,7 @@ CheckSelect:
 	and a, PAD_SELECT
 	jr z, TitleScreenLoop
 
-	bg_palette_fade_in %10001000
-
-	ld a, 10
-	ld [wVBlankCount], a
-	call WaitForVBlankLoop
-
-	bg_palette_fade_out %10001000, Palettes.dungeonA2
-
-	jp TitleScreenLoop
+	jp InitWinScreen
 	
 Text:
 	setcharmap main

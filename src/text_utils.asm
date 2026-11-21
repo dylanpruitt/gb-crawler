@@ -12,7 +12,6 @@ SECTION "Text Logic", ROM0
 ; @param hl: address to write to
 DrawTypewriterText::
     call WaitUntilVBlank
-	call ClearBottomUI
 .loop
 	ld a, [wTextSpeed]
 	ld [wVBlankCount], a
