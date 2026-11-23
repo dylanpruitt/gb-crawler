@@ -27,7 +27,7 @@ Init::
     ld a, $D1
     ld [wPlayerPosition], a
 
-    ld a, 10
+    ld a, 100
 	ld [wStepsUntilBattle], a
 
     xor a
@@ -190,10 +190,13 @@ HandleSolidTileInteract:
 
 	call CheckKeyDoorUnlocked
 	ld a, c
-	; exit early if door is unlocked
-	cp 1
-	jp z, Main
+	cp 0
+	jp z, .lockedDoor
+	; if door is unlocked, enter the room
+	call HandleRoom
+	jp Main
 
+	.lockedDoor
 	; otherwise, use a key to unlock door
 	ld a, [wDungeonKeys]
 	cp 0
