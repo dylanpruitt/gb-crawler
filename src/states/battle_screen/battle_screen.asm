@@ -5,45 +5,7 @@ INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
-SECTION "Battle Logic", ROM0
-
-
-; battle flow
-	; command phase loop
-		; listen for up/down -> move cursor
-		; listen for A -> select
-			; attack
-			; defend
-			; items
-	; attack
-		; set skill ptr to attack
-		; go to battle phase
-	; defend
-		; set skill ptr to defend
-		; go to battle phase
-	; items (TODO)
-		; check len items
-			; if no items -> display "you have no items!", listen for A, then go to draw command UI
-			; else display up to 4 items
-				; listen for up/down/left/right -> move cursor
-				; listen for A -> select item (validate it exists) as skill ptr, go to battle phase
-				; listen for B -> go to draw command UI + set cursor to 2
-	; battle phase
-		; hide cursor
-		; fire skill ptr function for player
-			; if attack, attack enemy + print damage
-				; should missing be a thing? like a 1/16 chance?
-			; if defend, set defending
-			; if items, do that logic (herbs heal, etc.)
-		; pick skill ptr function for enemy
-		; fire skill ptr function for enemy
-		; if player hp <= 0 (need to cap low at 0 for damage in attacks) go to game over phase
-		; if enemy hp <= 0 go to win phase
-		; else go to draw command UI
-	; game over phase
-		; display game over message
-		; go back to title screen (can do EntryPoint for now I guess?)
-	; win phase - ignore level up check if level 5
+SECTION "Battle Screen", ROM0
 
 InitBattle::
 	call WaitUntilVBlank
@@ -56,6 +18,8 @@ InitBattle::
 
 	xor a
 	ld [wCursor], a
+	ld [wAIState], a
+	inc a
 
 	call InitEnemy
 
@@ -67,7 +31,7 @@ InitBattle::
 
 	play_song SongBattle1
 
-InitCommandPhase: ; TODO update with better name - this is actually just setting UI for the cmd menu...
+InitCommandPhase:: ; TODO update with better name - this is actually just setting UI for the cmd menu...
 	xor a
 	ld [wRepeatEnabled], a
 
@@ -144,16 +108,22 @@ CheckAPress:
 HandleAPress:
 	ld a, [wCursor]
 	cp 0
-	jp z, PlayerAttack
+	jp nz, .1
+	call PlayerAttack
+	jp EnemyPhase
+	.1
 	cp 1
-	jp z, PlayerDefend
+	jp nz, .2
+	call PlayerDefend
+	jp EnemyPhase
+	.2
 	cp 2
 	jr z, PickingItem
 	jr CommandPhase
 
-PickingItem:
+PickingItem::
 	jp CheckPlayerInventory
-	.checkedItems
+	.checkedItems::
 	ld a, b
 	cp 1
 	jr nz, .noItems
@@ -348,174 +318,3 @@ DrawItemPicker:
 	ld hl, $99EA
 	call DrawText
 	ret
-
-PlayerAttack:
-	hide_cursor
-
-	ld a, [wPlayer.atk]
-	ld b, a
-	ld a, [wEnemy.hp]
-	call LowBoundSub ; subtract player attack from enemy HP
-	ld [wEnemy.hp], a
-	ld a, b
-	ld [wDamage], a
-
-	ld de, BattleText.enemyDamage
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-	jr CheckEnemyDied
-
-PlayerDefend:
-	hide_cursor
-
-	ld a, 1
-	ld [wDefending], a
-
-	ld de, BattleText.defending
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-	jp EnemyAttack
-
-CheckEnemyDied:
-	ld a, [wEnemy.hp]
-	cp 0
-	jp nz, EnemyAttack
-
-	stop_playing_audio
-
-	; fade out enemy metasprite
-	obj_palette_fade_in %10000000
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	hide_metasprite 0
-
-	ld a, 1
-	ld [wRepeatEnabled], a
-
-	ld de, BattleText.won
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	ld de, BattleText.rewards
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	ld a, [wPlayer.xp]   ; add xp
-	ld hl, wEnemy.xp
-	add [hl]
-	daa
-	ld [wPlayer.xp], a
-	ld a, [wPlayer.gold] ; add gold
-	inc hl
-	add [hl]
-	daa
-	ld [wPlayer.gold], a
-	; level up logic
-	ld a, [wPlayer.level]
-	ld b, a
-	ld hl, XPToNext
-	ld a, l
-	add b
-	ld l, a
-	ld a, [hl]
-	ld b, a
-	ld a, [wPlayer.xp]
-	cp b
-	call nc, PromotePlayer
-
-	ld a, 10
-	ld [wStepsUntilBattle], a
-	
-	jp Main
-
-EnemyAttack:
-	ld de, BattleText.enemyAttacks
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	; enemy attacks
-	ld a, [wEnemy.atk]
-	ld b, a
-	ld a, [wDefending]
-	cp 1
-	jr nz, .attack
-	srl b
-
-	.attack
-	ld a, [wPlayer.hp]
-	call LowBoundSub ; subtract player attack from enemy HP
-	ld [wPlayer.hp], a
-	ld a, b
-	ld [wDamage], a
-
-	ld de, BattleText.playerDamage
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-CheckPlayerDied:
-	ld a, [wPlayer.hp]
-	cp 0
-	jp nz, InitCommandPhase
-
-	stop_playing_audio
-
-	ld de, BattleText.gameOver
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	jp EntryPoint ; TODO replace with title screen
-
-PromotePlayer:
-	ld de, BattleText.levelUp
-	ld hl, $99C1
-	call DrawTypewriterText
-
-	ld a, [wPlayer.maxHP]
-	add $03
-	daa
-	ld [wPlayer.hp], a
-	ld a, [wPlayer.atk]
-	inc a
-	ld [wPlayer.atk], a
-	ld a, [wPlayer.level]
-	inc a
-	ld [wPlayer.level], a
-
-	call WaitForAPress
-	call ClearBottomUI
-	ret
-
-EscapeBattle:
-	ld de, BattleText.escape
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	stop_playing_audio
-
-	; fade out enemy metasprite
-	obj_palette_fade_in %10000000
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	hide_metasprite 0
-
-	ld a, 1
-	ld [wRepeatEnabled], a
-
-	ld a, 10
-	ld [wStepsUntilBattle], a
-	
-	jp Main

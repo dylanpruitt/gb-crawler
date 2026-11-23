@@ -25,7 +25,10 @@ ClearOAM::
 ; @param b: number to subtract a by
 LowBoundSub::
 	sub b
-	ret nc
+	jr c, .underflow
+	daa
+	ret
+	.underflow
 	xor a
 	ret
 

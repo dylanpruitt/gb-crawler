@@ -1,0 +1,252 @@
+INCLUDE "src/constants.inc"
+INCLUDE "src/audio/macros.asm"
+INCLUDE "src/utils/cursor_macros.asm"
+INCLUDE "src/utils/metasprite_macros.asm"
+INCLUDE "src/utils/palette_macros.asm"
+
+SECTION "Battle Logic", ROM0
+
+; sets b to 1 if player has items, sets b to 0 otherwise
+CheckPlayerInventory::
+	ld b, 1
+	ld hl, wInventory
+	REPT 4
+		ld a, [hli]
+		cp INONE
+		jp nz, PickingItem.checkedItems
+		inc hl
+	ENDR
+	dec b
+	jp PickingItem.checkedItems
+
+PlayerAttack::
+	call ClearBottomUI
+	hide_cursor
+
+	ld a, [wPlayer.atk]
+	ld b, a
+	ld a, [wEnemy.hp]
+	call LowBoundSub ; subtract player attack from enemy HP
+	ld [wEnemy.hp], a
+	ld a, b
+	ld [wDamage], a
+
+	ld de, BattleText.enemyDamage
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	ret
+
+PlayerDefend::
+	call ClearBottomUI
+	hide_cursor
+
+	ld a, 1
+	ld [wDefending], a
+
+	ld de, BattleText.defending
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	ret
+
+CheckEnemyDied::
+	ld a, [wEnemy.hp]
+	cp 0
+	jp nz, EnemyAttack
+
+	stop_playing_audio
+
+	; fade out enemy metasprite
+	obj_palette_fade_in %10000000
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
+
+	ld a, 1
+	ld [wRepeatEnabled], a
+
+	ld de, BattleText.won
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	call GetBattleRewards
+
+	ld a, 10
+	ld [wStepsUntilBattle], a
+	
+	jp Main
+
+GetBattleRewards:
+	ld de, BattleText.rewards
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	ld a, [wPlayer.xp]   ; add xp
+	ld hl, wEnemy.xp
+	add [hl]
+	daa
+	ld [wPlayer.xp], a
+	ld a, [wPlayer.gold] ; add gold
+	inc hl
+	add [hl]
+	daa
+	ld [wPlayer.gold], a
+	; level up logic
+	ld a, [wPlayer.level]
+	ld b, a
+	ld hl, XPToNext
+	ld a, l
+	add b
+	ld l, a
+	ld a, [hl]
+	ld b, a
+	ld a, [wPlayer.xp]
+	cp b
+	call nc, PromotePlayer
+	ret
+
+EnemyPhase::
+	ld a, [wEnemyID]
+	cp 0
+	jr nz, .isBrute
+	; goblins attack every turn
+	jr EnemyAttack
+
+	.isBrute
+	cp 1
+	jp nz, EnemyAttack
+		; brute AI follows a 2-turn pattern:
+		; 1: charge up
+		; 2: charge attack
+		ld a, [wAIState]
+		cp 0
+		jr nz, .charged
+		inc a
+		ld [wAIState], a
+		jp EnemyCharging
+
+		.charged
+		xor a
+		ld [wAIState], a
+		jp EnemyChargeAttack
+
+
+EnemyAttack:
+	ld de, BattleText.enemyAttacks
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	; enemy attacks
+	ld a, [wEnemy.atk]
+	ld b, a
+	ld a, [wDefending]
+	cp 1
+	jr nz, .attack
+	srl b
+
+	.attack
+	ld a, [wPlayer.hp]
+	call LowBoundSub ; subtract player attack from enemy HP
+	ld [wPlayer.hp], a
+	ld a, b
+	ld [wDamage], a
+
+	ld de, BattleText.playerDamage
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+	jp CheckPlayerDied
+
+EnemyCharging:
+	ld de, BattleText.enemyCharging
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+	jp InitCommandPhase
+
+EnemyChargeAttack:
+	ld de, BattleText.enemyChargeAttacks
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	; enemy attacks for extra damage
+	ld a, [wEnemy.atk]
+	add $04
+	ld b, a
+	ld a, [wDefending]
+	cp 1
+	jr nz, EnemyAttack.attack
+	srl b
+
+	jr EnemyAttack.attack
+
+CheckPlayerDied:
+	ld a, [wPlayer.hp]
+	cp 0
+	jp nz, InitCommandPhase
+
+	stop_playing_audio
+
+	ld de, BattleText.gameOver
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	jp EntryPoint
+
+PromotePlayer:
+	ld de, BattleText.levelUp
+	ld hl, $99C1
+	call DrawTypewriterText
+
+	ld a, [wPlayer.maxHP]
+	add $03
+	daa
+	ld [wPlayer.hp], a
+	ld a, [wPlayer.atk]
+	inc a
+	ld [wPlayer.atk], a
+	ld a, [wPlayer.level]
+	inc a
+	ld [wPlayer.level], a
+
+	call WaitForAPress
+	call ClearBottomUI
+	ret
+
+EscapeBattle::
+	ld de, BattleText.escape
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	stop_playing_audio
+
+	; fade out enemy metasprite
+	obj_palette_fade_in %10000000
+	get_metasprite_address_from_ptr wEnemy.metasprite
+	hide_metasprite 0
+
+	ld a, 1
+	ld [wRepeatEnabled], a
+
+	ld a, 10
+	ld [wStepsUntilBattle], a
+	
+	jp Main

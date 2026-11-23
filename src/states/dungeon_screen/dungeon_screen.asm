@@ -27,7 +27,7 @@ Init::
     ld a, $D1
     ld [wPlayerPosition], a
 
-    ld a, 100
+    ld a, 1
 	ld [wStepsUntilBattle], a
 
     xor a
@@ -50,7 +50,7 @@ Init::
     inc a
     ld [wPlayerDirection], a
 
-    ld a, 8
+    ld a, $80
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
@@ -188,6 +188,7 @@ HandleSolidTileInteract:
 	cp TDOORKEY
 	jr nz, .room
 
+	call ClearBottomUI
 	call CheckKeyDoorUnlocked
 	ld a, c
 	cp 0
@@ -230,6 +231,8 @@ HandleSolidTileInteract:
 	.room
 	cp TROOM
 	jp nz, .end
+
+	call ClearBottomUI
 
 	bg_palette_fade_in %10001000
 

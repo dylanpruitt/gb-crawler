@@ -24,3 +24,6 @@ wFleeing:: db
 wInventory:: ds 8 ; can hold 4 different items - byte 1 is item index, byte 2 is item count
 wItemText:: dw
 wMonsterPtr:: dw
+
+wEnemyID:: db
+wAIState:: db

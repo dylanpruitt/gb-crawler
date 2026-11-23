@@ -10,6 +10,8 @@ BruteSpriteEnd::
 
 ; Macro for initializing enemy stats.
 MACRO enemy
+	ld [wEnemyID], a
+
 	ld hl, wEnemy.hp
 	ld [hl], \1 ; HP
 	inc hl

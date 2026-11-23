@@ -39,7 +39,7 @@ HandleRoom::
 	ld [wEnteredRooms], a
 
 	ld de, ChestClosedMetasprite
-	
+
 	set_obj_palette %10000000, Palettes.monochromeUI
 	render_metasprite 0, 72+16, 56+8
 

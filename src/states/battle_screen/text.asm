@@ -77,6 +77,20 @@ BattleText::
 		dw wMonsterPtr
 		db " attacks!"
 		db "<END>"
+	.enemyChargeAttacks::
+		db "<STRPTR>"
+		dw wMonsterPtr
+		db " unleashes a"
+		db "<LINE>"
+		db "powerful attack!"
+		db "<END>"
+	.enemyCharging::
+		db "<STRPTR>"
+		dw wMonsterPtr
+		db " prepares for"
+		db "<LINE>"
+		db "a strong attack!"
+		db "<END>"
 	.playerDamage::
 		db "you took <NUM>"
 		dw wDamage
