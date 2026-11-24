@@ -81,6 +81,8 @@ Main::
     or a
     call nz, RenderDungeonView
 
+    call DrawStatusUI
+
     ; Check the current keys every frame and move left or right.
     call UpdateKeys
 
@@ -133,7 +135,7 @@ Left:
 CheckRight:
     ld a, [wNewKeys]
     and a, PAD_RIGHT
-    jp z, CheckB
+    jp z, CheckSelect
 Right:
 	ld a, $01
 	ld [wShouldRender], a
@@ -146,29 +148,6 @@ Right:
 
 	.updateDirection
 	ld [wPlayerDirection], a
-
-    jp Main
-CheckB:
-    ld a, [wNewKeys]
-    and a, PAD_B
-    jp z, CheckSelect
-HandleBPress:
-	call ClearBottomUI
-	ld de, DungeonText.hp
-	ld hl, $99C1
-	call DrawText
-
-	ld de, DungeonText.numKeys
-	ld hl, $99CB
-	call DrawText
-
-	ld de, BattleText.xp
-	ld hl, $99E1
-	call DrawText
-
-	ld de, BattleText.gold
-	ld hl, $9A01
-	call DrawText
 
     jp Main
 CheckSelect:

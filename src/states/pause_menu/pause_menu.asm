@@ -18,6 +18,8 @@ PauseMenuInit::
 	ld [wRepeatEnabled], a
 	ld [wCursor], a
 
+	call DrawStatusUI
+
 	ld hl, $99AA
 	ld [hl], $01
 	ld hl, $99CA
@@ -109,6 +111,8 @@ MainCheckB:
 
 	call HideCursor
 	call ClearBottomUI
+	call ClearLeftoverUI
+
 	jp Main
 
 ; Removes 'CMD' text + stray menu tile from UI.
