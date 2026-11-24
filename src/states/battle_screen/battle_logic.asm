@@ -87,6 +87,8 @@ CheckEnemyDied::
 	ld [wOAMOffset], a
 	call HideMetasprite
 
+	set_obj_palette %10000000, Palettes.monochromeUI
+
 	ld a, 1
 	ld [wRepeatEnabled], a
 
@@ -238,6 +240,8 @@ EscapeBattle::
 	xor a
 	ld [wOAMOffset], a
 	call HideMetasprite
+
+	set_obj_palette %10000000, Palettes.monochromeUI
 
 	ld a, 1
 	ld [wRepeatEnabled], a
