@@ -6,7 +6,6 @@ wSaveMenuState:: db
 SECTION "Save Submenu", ROM0
 SaveMenuInit::
 	xor a
-	ld [wRepeatEnabled], a
 	ld [wSaveMenuState], a
 	ld [wCursor], a
 
@@ -35,9 +34,9 @@ SaveMenuMain:
    halt
    call UpdateKeys
 CheckLeft:
-    ld a, [wNewKeys]
-    and a, PAD_LEFT
-    jr z, CheckRight
+   ld a, [wNewKeys]
+   and a, PAD_LEFT
+   jr z, CheckRight
 HandleLeft:
 	ld a, [wCursor]
 	cp 0
@@ -52,8 +51,8 @@ HandleLeft:
 
 CheckRight:
 	ld a, [wNewKeys]
-    and a, PAD_RIGHT
-    jr z, CheckA
+   and a, PAD_RIGHT
+   jr z, CheckA
 HandleRight:
 	ld a, [wCursor]
 	cp 1

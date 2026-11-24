@@ -2,9 +2,6 @@ INCLUDE "hardware.inc"
 
 SECTION "Option Submenu", ROM0
 OptionInit::
-	xor a
-	ld [wRepeatEnabled], a
-
 	ld a, [wTextSpeed]
 	ld [wCursor], a
 
@@ -29,9 +26,9 @@ OptionMain:
    halt
    call UpdateKeys
 CheckLeft:
-    ld a, [wNewKeys]
-    and a, PAD_LEFT
-    jr z, CheckRight
+   ld a, [wNewKeys]
+   and a, PAD_LEFT
+   jr z, CheckRight
 HandleLeft:
 	ld a, [wCursor]
 	cp 1
@@ -46,8 +43,8 @@ HandleLeft:
 
 CheckRight:
 	ld a, [wNewKeys]
-    and a, PAD_RIGHT
-    jr z, CheckA
+   and a, PAD_RIGHT
+   jr z, CheckA
 HandleRight:
 	ld a, [wCursor]
 	cp 5
