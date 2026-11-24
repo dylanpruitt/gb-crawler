@@ -292,6 +292,7 @@ HandleItemPickerAPress:
     call HideCursor
     pop hl
 
+    call ClearBottomUI
     call UseItemBattle
 
     ld a, [wFleeing]

@@ -22,6 +22,7 @@ UseItemBattle::
 	ld hl, $99C1
 	call DrawTypewriterText
 	call WaitForAPress
+	call ClearBottomUI
 
 	pop hl
 	ld a, [hl]
