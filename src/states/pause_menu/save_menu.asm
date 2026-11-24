@@ -89,6 +89,8 @@ CheckB:
 	and a, PAD_B
 	jr z, SaveMenuMain
 HandleCancel:
+	call ClearBottomUI
+
 	; if prompted to overwrite save file (wSaveMenuState = 1)
 	; return to main save menu state, otherwise exit to pause menu
 	ld a, [wSaveMenuState]
@@ -96,7 +98,6 @@ HandleCancel:
 	jp nz, SaveMenuInit
 
 	call HideCursor
-	call ClearBottomUI
 	jp PauseMenuInit
 
 CheckSave:
@@ -141,5 +142,6 @@ SaveGame:
 	ld hl, $99C1
 	call DrawText
 	call WaitForAPress
+	call ClearBottomUI
 
 	jp PauseMenuInit
