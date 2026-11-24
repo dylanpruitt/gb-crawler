@@ -13,6 +13,7 @@ DrawCursor::
 	ld hl, STARTOF(OAM) + 64
 	ld a, [wCursorY]
 	add 16
+	ld [hli], a
 	ld a, [wCursorX]
 	add 8
 	ld [hli], a
