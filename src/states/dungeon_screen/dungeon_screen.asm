@@ -50,8 +50,10 @@ Init::
     inc a
     ld [wPlayerDirection], a
 
-    ld a, $80
+    ld a, $60
 	ld [wPlayer.hp], a
+	add $20
+	daa
 	ld [wPlayer.maxHP], a
 
 	call InitInventory

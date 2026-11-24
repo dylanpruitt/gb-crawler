@@ -1,18 +1,6 @@
 INCLUDE "hardware.inc"
 
 SECTION "Pause Menu", ROM0
-
-; states
-; PauseMenuMain (called on pressing start in main loop)
-; 	-> Item
-;		-> display + use items (not bomb)
-;	-> Save
-;		-> prompt user to confirm if overwriting, then save game
-;	-> Option
-;		-> allow user to change text speed
-; pressing B from any of the other states goes back to PauseMenuMain
-; pressing B from PauseMenuMain goes to Main
-
 PauseMenuInit::
 	xor a
 	ld [wRepeatEnabled], a
@@ -98,7 +86,7 @@ MainCheckA:
 	ld a, [wCursor]
 	cp 0
 	jr nz, .checkSave
-	; TODO add item submenu
+	jp ItemInit
 	.checkSave
 	cp 1
 	jp z, SaveMenuInit

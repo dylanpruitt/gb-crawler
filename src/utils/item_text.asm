@@ -16,6 +16,13 @@ ItemText::
 		db "you heal 15 hp!", "<END>"
 	.useBomb::
 		db "you throw a bomb!", "<END>"
+	.useRepel::
+		db "the repel wards"
+		db "<LINE>"
+		db "off monsters."
+		db "<END>"
+	.cantUseBomb::
+		db "can't use bomb!", "<END>"
 
 TextLookup::
 	.item::
