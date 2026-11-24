@@ -158,12 +158,12 @@ HandleAPress:
 	cp 0
 	jp nz, .1
 	call PlayerAttack
-	jp EnemyPhase
+	jp CheckEnemyDied
 	.1
 	cp 1
 	jp nz, .2
 	call PlayerDefend
-	jp EnemyPhase
+	jp CheckEnemyDied
 	.2
 	cp 2
 	jr z, PickingItem

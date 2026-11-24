@@ -52,40 +52,6 @@ PlayerDefend::
 
 	ret
 
-CheckEnemyDied::
-	ld a, [wEnemy.hp]
-	cp 0
-	jp nz, EnemyAttack
-
-	stop_playing_audio
-
-	; fade out enemy metasprite
-	obj_palette_fade_in %10000000
-
-	ld h, HIGH(wEnemy.metasprite)
-	ld l, LOW(wEnemy.metasprite)
-	call LoadMetaspriteAddressFromHL
-
-	xor a
-	ld [wOAMOffset], a
-	call HideMetasprite
-
-	ld a, 1
-	ld [wRepeatEnabled], a
-
-	ld de, BattleText.won
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
-	call ClearBottomUI
-
-	call GetBattleRewards
-
-	ld a, 10
-	ld [wStepsUntilBattle], a
-	
-	jp Main
-
 GetBattleRewards:
 	ld de, BattleText.rewards
 	ld hl, $99C1
@@ -117,7 +83,41 @@ GetBattleRewards:
 	call nc, PromotePlayer
 	ret
 
-EnemyPhase::
+CheckEnemyDied::
+	ld a, [wEnemy.hp]
+	cp 0
+	jp nz, EnemyPhase
+
+	stop_playing_audio
+
+	; fade out enemy metasprite
+	obj_palette_fade_in %10000000
+
+	ld h, HIGH(wEnemy.metasprite)
+	ld l, LOW(wEnemy.metasprite)
+	call LoadMetaspriteAddressFromHL
+
+	xor a
+	ld [wOAMOffset], a
+	call HideMetasprite
+
+	ld a, 1
+	ld [wRepeatEnabled], a
+
+	ld de, BattleText.won
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	call GetBattleRewards
+
+	ld a, 10
+	ld [wStepsUntilBattle], a
+	
+	jp Main
+
+EnemyPhase:
 	ld a, [wEnemyID]
 	cp 0
 	jr nz, .isBrute
