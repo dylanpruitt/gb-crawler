@@ -52,6 +52,7 @@ InitBattle::
 	set_obj_palette %10000000, Palettes.allBlack
 	obj_palette_fade_out %10000000, Palettes.enemyGoblin
 
+	call ClearBottomUI
 	ld de, BattleText.intro
 	ld hl, $99C1
 	call DrawTypewriterText
