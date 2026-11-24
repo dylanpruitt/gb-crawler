@@ -161,8 +161,13 @@ CheckSelect:
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
-	jp z, Main
+	jp z, CheckB
 	jp PauseMenuInit
+CheckB:
+	ld a, [wNewKeys]
+	and a, PAD_B
+	jp z, Main
+	jp ShopMenuInit
 
 HandleSolidTileInteract:
 	cp TDOORKEY

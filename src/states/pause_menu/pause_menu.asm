@@ -44,9 +44,9 @@ PauseMenuMain:
    halt
    call UpdateKeys
 MainCheckUp:
-    ld a, [wNewKeys]
-    and a, PAD_UP
-    jr z, MainCheckDown
+   ld a, [wNewKeys]
+   and a, PAD_UP
+   jr z, MainCheckDown
 MainHandleUp:
 	ld a, [wCursor]
 	cp 0
@@ -61,8 +61,8 @@ MainHandleUp:
 
 MainCheckDown:
 	ld a, [wNewKeys]
-    and a, PAD_DOWN
-    jr z, MainCheckA
+   and a, PAD_DOWN
+   jr z, MainCheckA
 MainHandleDown:
 	ld a, [wCursor]
 	cp 2
