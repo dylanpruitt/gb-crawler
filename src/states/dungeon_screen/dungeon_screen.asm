@@ -181,8 +181,7 @@ CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
 	jp z, Main
-	call SetSaveData
-	jp Main
+	jp PauseMenuInit
 
 HandleSolidTileInteract:
 	cp TDOORKEY
