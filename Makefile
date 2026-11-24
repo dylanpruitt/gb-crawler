@@ -4,6 +4,8 @@ make:
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
+	rgbgfx -o assets/saber.2bpp assets/saber.png
+	rgbgfx -o assets/rex.2bpp assets/rex.png
 	rgbgfx -o assets/chest.2bpp assets/chest.png -u
 	# generate .o files for .asm files in src/
 	python scripts/generate_object_files.py
