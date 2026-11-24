@@ -8,21 +8,30 @@ INCLUDE "src/utils/palette_macros.asm"
 SECTION "Battle Screen", ROM0
 
 InitBattle::
+	xor a
+	ld [wCursor], a
+	ld [wAIState], a
+
+	call InitEnemy
+
 	call WaitUntilVBlank
 	; draw enemy sprite
 	get_metasprite_address_from_ptr wEnemy.metasprite
-	; TODO add check for enemy ID, shift sprite if it's rex
+
+	; shift metasprite position based on enemy ID
+	ld a, [wEnemyID]
+	cp 3 ; check if enemy is Rex
+	jr nz, .saber
+	render_metasprite 0, 56+16, 48+8
+	.saber
+	cp 2 ; check if enemy is Saber
+	jr nz, .other
+	render_metasprite 0, 66+16, 56+8
+	.other
 	render_metasprite 0, 72+16, 56+8
 
 	set_obj_palette %10000000, Palettes.allBlack
 	obj_palette_fade_out %10000000, Palettes.enemyGoblin
-
-	xor a
-	ld [wCursor], a
-	ld [wAIState], a
-	inc a
-
-	call InitEnemy
 
 	ld de, BattleText.intro
 	ld hl, $99C1
@@ -30,6 +39,12 @@ InitBattle::
 
 	call WaitForAPress
 
+	ld a, [wEnemyID]
+	cp 3 ; play boss theme if enemy is Rex
+	jr nz, .battle1
+	play_song SongBattle2
+	jr InitCommandPhase
+	.battle1
 	play_song SongBattle1
 
 InitCommandPhase:: ; TODO update with better name - this is actually just setting UI for the cmd menu...
