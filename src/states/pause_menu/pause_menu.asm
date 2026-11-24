@@ -72,7 +72,7 @@ MainHandleUp:
 MainCheckDown:
 	ld a, [wNewKeys]
     and a, PAD_DOWN
-    jr z, MainCheckB
+    jr z, MainCheckA
 MainHandleDown:
 	ld a, [wCursor]
 	cp 2
@@ -84,6 +84,13 @@ MainHandleDown:
 	call PhysicalCursorAddY
 
 	jr PauseMenuMain
+MainCheckA:
+	ld a, [wNewKeys]
+	and a, PAD_A
+	jr z, MainCheckB
+
+	call ClearBottomUI
+	jp OptionInit
 MainCheckB:
 	ld a, [wNewKeys]
 	and a, PAD_B
