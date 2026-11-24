@@ -1,7 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Screen", ROM0
@@ -108,7 +107,12 @@ InitCommandPhase:: ; TODO update with better name - this is actually just settin
 	ld [wFleeing], a
 	; init cursor
 	ld [wCursor], a
-	draw_cursor 112, 64
+
+	ld a, 112
+	ld [wCursorY], a
+	ld a, 64
+	ld [wCursorX], a
+	call DrawCursor
 CommandPhase:
 	halt
     call UpdateKeys
@@ -121,8 +125,12 @@ CmdUp:
 	ld a, [wCursor]
 	cp 0
 	jr z, CommandPhase
-	logical_cursor_sub 1
-	physical_cursor_sub_y 8
+
+	ld b, 1
+	call LogicalCursorSub
+	ld b, 8
+	call PhysicalCursorSubY
+
 	jr CommandPhase
 
 CmdCheckDown:
@@ -133,8 +141,12 @@ CmdDown:
 	ld a, [wCursor]
 	cp 2
 	jr z, CommandPhase
-	logical_cursor_add 1
-	physical_cursor_add_y 8
+
+	ld b, 1
+	call LogicalCursorAdd
+	ld b, 8
+	call PhysicalCursorAddY
+
 	jr CommandPhase
 
 CheckAPress:
@@ -168,14 +180,18 @@ PickingItem::
 	xor a
 	ld [wCursor], a
 
-	draw_cursor 112, 8
+	ld a, 112
+	ld [wCursorY], a
+	ld a, 8
+	ld [wCursorX], a
+	call DrawCursor
 
 	call DrawItemPicker
 	jr .loop
 
 	.noItems
-	hide_cursor
 	call ClearBottomUI
+	call HideCursor
 	ld de, BattleText.uiNoItems
 	ld hl, $99C1
 	call DrawTypewriterText
@@ -192,10 +208,12 @@ HandlePickingItemCursor:
     and %00000010
     jr z, .down
 
-    logical_cursor_sub 2
+    ld b, 2
+    call LogicalCursorSub
 
     call WaitUntilVBlank
-    physical_cursor_sub_y 8
+    ld b, 8
+    call PhysicalCursorSubY
     jp PickingItem.loop
 
     .down
@@ -207,10 +225,12 @@ HandlePickingItemCursor:
     and %00000010
     jr nz, .left
 
-    logical_cursor_add 2
+    ld b, 2
+    call LogicalCursorAdd
 
     call WaitUntilVBlank
-    physical_cursor_add_y 8
+    ld b, 8
+    call PhysicalCursorAddY
     jp PickingItem.loop
 
     .left
@@ -222,10 +242,12 @@ HandlePickingItemCursor:
     and %00000001
     jr z, .right
 
-    logical_cursor_sub 1
+    ld b, 1
+    call LogicalCursorSub
 
     call WaitUntilVBlank
-    physical_cursor_sub_x 64
+    ld b, 64
+    call PhysicalCursorSubX
     jp PickingItem.loop
 
     .right
@@ -237,10 +259,12 @@ HandlePickingItemCursor:
     and %00000001
     jr nz, HandleItemPickerBPress
 
-    logical_cursor_add 1
+    ld b, 1
+    call LogicalCursorAdd
 
     call WaitUntilVBlank
-    physical_cursor_add_x 64
+    ld b, 64
+    call PhysicalCursorAddX
     jp PickingItem.loop
 HandleItemPickerBPress: ; player can press B to cancel/return to main command menu
 	ld a, [wNewKeys]
@@ -265,7 +289,7 @@ HandleItemPickerAPress:
     jp z, PickingItem.loop
 
    	push hl
-    hide_cursor
+    call HideCursor
     pop hl
 
     call UseItemBattle

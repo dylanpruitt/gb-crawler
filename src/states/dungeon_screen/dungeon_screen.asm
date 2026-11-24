@@ -1,13 +1,13 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
-INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Dungeon State Logic", ROM0
 
 Init::
 	halt
-	hide_cursor
+	call HideCursor
+
 	; clear bottom border of UI
 	ld a, $06
 	ld hl, $9A22

@@ -1,6 +1,5 @@
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Logic", ROM0
@@ -20,7 +19,7 @@ CheckPlayerInventory::
 
 PlayerAttack::
 	call ClearBottomUI
-	hide_cursor
+	call HideCursor
 
 	ld a, [wPlayer.atk]
 	ld b, a
@@ -40,7 +39,7 @@ PlayerAttack::
 
 PlayerDefend::
 	call ClearBottomUI
-	hide_cursor
+	call HideCursor
 
 	ld a, 1
 	ld [wDefending], a

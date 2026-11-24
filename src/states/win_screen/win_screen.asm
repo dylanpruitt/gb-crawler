@@ -1,12 +1,12 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
-INCLUDE "src/utils/cursor_macros.asm"
 
 SECTION "Win Screen", ROM0
 
 InitWinScreen::
 	halt
-	hide_cursor
+	call HideCursor
+
 	; Turn the LCD off
 	ld a, 0
 	ld [rLCDC], a

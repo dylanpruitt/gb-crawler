@@ -1,7 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/cursor_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "VBlank Interrupt", ROM0[$0040]
@@ -66,7 +65,11 @@ EntryPoint::
     ld hl, STARTOF(OAM)
     call ClearOAM
 
-    draw_cursor 48, 32
+    ld a, 48
+    ld [wCursorY], a
+    ld a, 32
+    ld [wCursorX], a
+    call DrawCursor
 
 	; check if save file exists
 	call CheckSaveData
@@ -138,8 +141,11 @@ CheckUp:
 	ld a, [wCursor]
 	cp 1
 	jr nz, CheckDown
-	logical_cursor_sub 1
-	physical_cursor_sub_y 8
+
+	ld b, 1
+	call LogicalCursorSub
+	ld b, 8
+	call PhysicalCursorSubY
 CheckDown:
 	ld a, [wNewKeys]
 	and a, PAD_DOWN
@@ -151,8 +157,11 @@ CheckDown:
 	xor b           ; only if wCursor = 0 / wSaveExists = 1
 	cp 1
 	jr nz, CheckStart
-	logical_cursor_add 1
-	physical_cursor_add_y 8
+
+	ld b, 1
+	call LogicalCursorAdd
+	ld b, 8
+	call PhysicalCursorAddY
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
