@@ -61,6 +61,7 @@ HandleRoom::
 	ld [wMetaspriteAddress], a
 	ld a, LOW(ChestOpenMetasprite)
 	ld [wMetaspriteAddress+1], a
+	call RenderMetasprite
 
 	ld de, DungeonText.chestKey
 	ld hl, $99C1
