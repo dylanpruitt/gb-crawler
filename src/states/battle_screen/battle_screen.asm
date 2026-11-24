@@ -170,8 +170,7 @@ HandleAPress:
 	jr CommandPhase
 
 PickingItem::
-	jp CheckPlayerInventory
-	.checkedItems::
+	call CheckPlayerInventory
 	ld a, b
 	cp 1
 	jr nz, .noItems
@@ -299,83 +298,3 @@ HandleItemPickerAPress:
     cp 1
     jp z, EscapeBattle
 	jp CheckEnemyDied
-
-; sets b to 1 if player has items, sets b to 0 otherwise
-CheckPlayerInventory:
-	ld b, 1
-	ld hl, wInventory
-	REPT 4
-		ld a, [hli]
-		cp INONE
-		jp nz, PickingItem.checkedItems
-		inc hl
-	ENDR
-	dec b
-	jp PickingItem.checkedItems
-
-DrawItemPicker:
-	call ClearBottomUI
-	ld a, [wInventory]
-	cp INONE
-	jr z, .item2
-
-	ld hl, TextLookup.item
-	add l
-	ld l, a
-	ld a, [hli]
-	ld [wItemText+1], a
-	ld a, [hl]
-	ld [wItemText], a
-
-	ld de, BattleText.item1
-	ld hl, $99C2
-	call DrawText
-	.item2
-	ld a, [wInventory+2]
-	cp INONE
-	jr z, .item3
-
-	ld hl, TextLookup.item
-	add l
-	ld l, a
-	ld a, [hli]
-	ld [wItemText+1], a
-	ld a, [hl]
-	ld [wItemText], a
-
-	ld de, BattleText.item2
-	ld hl, $99CA
-	call DrawText
-	.item3
-	ld a, [wInventory+4]
-	cp INONE
-	jr z, .item4
-
-	ld hl, TextLookup.item
-	add l
-	ld l, a
-	ld a, [hli]
-	ld [wItemText+1], a
-	ld a, [hl]
-	ld [wItemText], a
-
-	ld de, BattleText.item3
-	ld hl, $99E2
-	call DrawText
-	.item4
-	ld a, [wInventory+6]
-	cp INONE
-	ret z
-
-	ld hl, TextLookup.item
-	add l
-	ld l, a
-	ld a, [hli]
-	ld [wItemText+1], a
-	ld a, [hl]
-	ld [wItemText], a
-
-	ld de, BattleText.item4
-	ld hl, $99EA
-	call DrawText
-	ret

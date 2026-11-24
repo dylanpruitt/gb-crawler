@@ -3,20 +3,6 @@ INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Logic", ROM0
-
-; sets b to 1 if player has items, sets b to 0 otherwise
-CheckPlayerInventory::
-	ld b, 1
-	ld hl, wInventory
-	REPT 4
-		ld a, [hli]
-		cp INONE
-		jp nz, PickingItem.checkedItems
-		inc hl
-	ENDR
-	dec b
-	jp PickingItem.checkedItems
-
 PlayerAttack::
 	call ClearBottomUI
 	call HideCursor
