@@ -1,7 +1,6 @@
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
-INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Logic", ROM0
@@ -63,8 +62,14 @@ CheckEnemyDied::
 
 	; fade out enemy metasprite
 	obj_palette_fade_in %10000000
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	hide_metasprite 0
+
+	ld h, HIGH(wEnemy.metasprite)
+	ld l, LOW(wEnemy.metasprite)
+	call LoadMetaspriteAddressFromHL
+
+	xor a
+	ld [wOAMOffset], a
+	call HideMetasprite
 
 	ld a, 1
 	ld [wRepeatEnabled], a
@@ -240,8 +245,14 @@ EscapeBattle::
 
 	; fade out enemy metasprite
 	obj_palette_fade_in %10000000
-	get_metasprite_address_from_ptr wEnemy.metasprite
-	hide_metasprite 0
+
+	ld h, HIGH(wEnemy.metasprite)
+	ld l, LOW(wEnemy.metasprite)
+	call LoadMetaspriteAddressFromHL
+
+	xor a
+	ld [wOAMOffset], a
+	call HideMetasprite
 
 	ld a, 1
 	ld [wRepeatEnabled], a

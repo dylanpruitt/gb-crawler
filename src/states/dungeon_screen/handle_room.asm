@@ -1,5 +1,4 @@
 INCLUDE "src/constants.inc"
-INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Room Logic", ROM0
@@ -41,14 +40,27 @@ HandleRoom::
 	ld de, ChestClosedMetasprite
 
 	set_obj_palette %10000000, Palettes.monochromeUI
-	render_metasprite 0, 72+16, 56+8
+
+	ld a, HIGH(ChestClosedMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestClosedMetasprite)
+	ld [wMetaspriteAddress+1], a
+	xor a
+	ld [wOAMOffset], a
+	ld a, 72 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+	call RenderMetasprite
 
 	ld a, 20
     ld [wVBlankCount], a
     call WaitForVBlankLoop
 
-    ld de, ChestOpenMetasprite
-	render_metasprite 0, 72+16, 56+8
+	ld a, HIGH(ChestOpenMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestOpenMetasprite)
+	ld [wMetaspriteAddress+1], a
 
 	ld de, DungeonText.chestKey
 	ld hl, $99C1
@@ -62,22 +74,28 @@ HandleRoom::
 	jr .fade
 
 	.alreadyVisited
-	ld de, ChestOpenMetasprite
-
 	set_obj_palette %10000000, Palettes.monochromeUI
-	render_metasprite 0, 72+16, 56+8
+
+	ld a, HIGH(ChestOpenMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestOpenMetasprite)
+	ld [wMetaspriteAddress+1], a
+	xor a
+	ld [wOAMOffset], a
+	ld a, 72 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+	call RenderMetasprite
 
 	ld de, DungeonText.emptyChest
 	ld hl, $99C1
 	call DrawTypewriterText
 	call WaitForAPress
 
-	jr .fade
-
 	.fade
-	ld de, ChestOpenMetasprite
 	bg_palette_fade_in %10001000
-	hide_metasprite 0
+	call HideMetasprite
 
 	call ComputeTilesToRender
 	call RenderDungeonView

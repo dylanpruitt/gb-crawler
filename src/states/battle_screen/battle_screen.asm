@@ -2,7 +2,6 @@ INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
 INCLUDE "src/utils/cursor_macros.asm"
-INCLUDE "src/utils/metasprite_macros.asm"
 INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Screen", ROM0
@@ -15,20 +14,41 @@ InitBattle::
 	call InitEnemy
 
 	call WaitUntilVBlank
-	; draw enemy sprite
-	get_metasprite_address_from_ptr wEnemy.metasprite
 
 	; shift metasprite position based on enemy ID
 	ld a, [wEnemyID]
 	cp 3 ; check if enemy is Rex
 	jr nz, .saber
-	render_metasprite 0, 56+16, 48+8
+	ld a, 56 + 16
+	ld [wYPosition], a
+	ld a, 48 + 8
+	ld [wXPosition], a
+	jr .renderMetasprite
+
 	.saber
 	cp 2 ; check if enemy is Saber
 	jr nz, .other
-	render_metasprite 0, 66+16, 56+8
+	ld a, 66 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+	jr .renderMetasprite
+
 	.other
-	render_metasprite 0, 72+16, 56+8
+	ld a, 72 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+
+	.renderMetasprite
+	ld h, HIGH(wEnemy.metasprite)
+	ld l, LOW(wEnemy.metasprite)
+	call LoadMetaspriteAddressFromHL
+
+	xor a
+	ld [wOAMOffset], a
+	
+	call RenderMetasprite
 
 	set_obj_palette %10000000, Palettes.allBlack
 	obj_palette_fade_out %10000000, Palettes.enemyGoblin
