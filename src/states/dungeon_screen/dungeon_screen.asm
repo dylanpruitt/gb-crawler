@@ -188,8 +188,8 @@ HandleSolidTileInteract:
 	cp TDOORKEY
 	jr nz, .room
 
-	call ClearBottomUI
 	call CheckKeyDoorUnlocked
+
 	ld a, c
 	cp 0
 	jp z, .lockedDoor
@@ -198,6 +198,10 @@ HandleSolidTileInteract:
 	jp Main
 
 	.lockedDoor
+	push bc
+	call ClearBottomUI
+	pop bc
+
 	; otherwise, use a key to unlock door
 	ld a, [wDungeonKeys]
 	cp 0

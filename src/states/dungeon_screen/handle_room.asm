@@ -4,6 +4,8 @@ INCLUDE "src/utils/palette_macros.asm"
 SECTION "Room Logic", ROM0
 
 HandleRoom::
+	call ClearBottomUI
+
 	ld a, [wPlayerPosition]
 	cp $E6
 	jp z, .e6
