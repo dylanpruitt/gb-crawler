@@ -58,6 +58,7 @@ charmap "!", $47
 charmap "'", $48
 charmap "<KEY_CHAR>", $4F
 charmap "/", $54
+charmap "?", $56
 charmap "<END>", END_STRING_CHAR
 charmap "<NUM>", NUMBER_FMT_CHAR
 charmap "<STR>", STRING_FMT_CHAR

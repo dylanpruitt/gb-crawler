@@ -84,13 +84,24 @@ MainHandleDown:
 	call PhysicalCursorAddY
 
 	jr PauseMenuMain
+
 MainCheckA:
 	ld a, [wNewKeys]
 	and a, PAD_A
 	jr z, MainCheckB
 
 	call ClearBottomUI
+	call ClearLeftoverUI
+
+	ld a, [wCursor]
+	cp 0
+	jr nz, .checkSave
+	; TODO add item submenu
+	.checkSave
+	cp 1
+	jp z, SaveMenuInit
 	jp OptionInit
+
 MainCheckB:
 	ld a, [wNewKeys]
 	and a, PAD_B
@@ -99,3 +110,15 @@ MainCheckB:
 	call HideCursor
 	call ClearBottomUI
 	jp Main
+
+; Removes 'CMD' text + stray menu tile from UI.
+ClearLeftoverUI:
+	ld a, $02
+	ld hl, $99AB
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+
+	ld hl, $9A2A
+	ld [hl], $06
+	ret

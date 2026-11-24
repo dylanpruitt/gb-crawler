@@ -8,16 +8,6 @@ OptionInit::
 	ld a, [wTextSpeed]
 	ld [wCursor], a
 
-	; clean up tiles from main pause menu
-	ld a, $02
-	ld hl, $99AB
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-
-	ld hl, $9A2A
-	ld [hl], $06
-
 	ld de, PauseMenuText.uiOption
 	ld hl, $99A1
 	call DrawText
@@ -92,7 +82,7 @@ CheckB:
 
 	call HideCursor
 	call ClearBottomUI
-	jp Main
+	jp PauseMenuInit
 
 ; Temporarily changes wTextSpeed to show player what that'd look like in typewriter text
 ShowTextSpeedExample:

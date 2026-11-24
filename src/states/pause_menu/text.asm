@@ -10,3 +10,12 @@ PauseMenuText::
 	.textSpeed2:: db "1 2 3 4 5", "<END>"
 	.testMessage:: db "press a to save", "<END>"
 	.savedTextSpeed:: db "saved text speed!", "<END>"
+	.saveGame:: db "save game?", "<END>"
+	.yes:: db "yes", "<END>"
+	.no:: db "no", "<END>"
+	.savedGame:: db "saved game!", "<END>"
+	.confirmOverwrite::
+		db "save file exists."
+		db "<LINE>"
+		db "ok to overwrite?"
+		db "<END>"
