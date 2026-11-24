@@ -109,24 +109,24 @@ HandleDown:
 
 	jr ShopMenuMain
 
-MainCheckA:
+CheckA:
 	ld a, [wNewKeys]
 	and a, PAD_A
-	jr z, MainCheckB
+	jr z, CheckB
 
 	call ClearBottomUI
 	call ClearLeftoverUI
 
 	ld a, [wCursor]
 	cp 0
-	jr nz, .checkSave
+	jr nz, .checkTalk
 	; TODO buy state: jp ItemInit ; 0
-	.checkSave
+	.checkTalk
 	cp 1
-	; TODO talk state: jp z, SaveMenuInit ; 1
-	jr HandleStateExit ; 2
+	jp z, HandleTalkState
+	jr HandleStateExit
 
-MainCheckB:
+CheckB:
 	ld a, [wNewKeys]
 	and a, PAD_B
 	jr z, ShopMenuMain
