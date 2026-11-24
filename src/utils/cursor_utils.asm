@@ -17,7 +17,7 @@ DrawCursor::
 	ld a, [wCursorX]
 	add 8
 	ld [hli], a
-	ld a, $10 ; cursor tile ID
+	ld a, 84 ; cursor tile ID
 	ld [hli], a 
 	xor a
 	ld [hli], a ; no attributes used

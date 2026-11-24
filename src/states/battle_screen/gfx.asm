@@ -18,10 +18,6 @@ InitEnemySprites::
     ld bc, GoblinSpriteEnd - GoblinSprite
     call MemCopy
 
-    ld de, CursorSprite
-    ld bc, CursorSpriteEnd - CursorSprite
-    call MemCopy
-
     ld de, BruteSprite
     ld bc, BruteSpriteEnd - BruteSprite
     call MemCopy

@@ -40,6 +40,10 @@ EntryPoint::
 
 	call InitEnemySprites
 
+	ld de, CursorSprite
+    ld bc, CursorSpriteEnd - CursorSprite
+    call MemCopy
+
     ld de, ChestTiles
     ld bc, ChestTilesEnd - ChestTiles
     call MemCopy
