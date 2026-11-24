@@ -38,6 +38,7 @@ LowBoundSub::
 ; @param c: upper bound for a+b
 HighBoundAdd::
 	add b
+	daa
 	cp c
 	ret c
 	ld a, c
