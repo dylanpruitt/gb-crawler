@@ -5,6 +5,8 @@ SECTION "Battle Text", ROM0
 MonsterText::
 	.goblin:: db "goblin", "<END>"
 	.brute:: db "brute", "<END>"
+	.saber:: db "saber", "<END>"
+	.rex:: db "rex", "<END>"
 
 BattleText::
 	setcharmap main

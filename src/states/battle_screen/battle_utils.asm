@@ -2,12 +2,6 @@ INCLUDE "src/constants.inc"
 
 SECTION "Battle Utils", ROM0
 
-GoblinSprite:: INCBIN "assets/goblin.2bpp"
-GoblinSpriteEnd::
-
-BruteSprite:: INCBIN "assets/goblin.2bpp"
-BruteSpriteEnd::
-
 ; Macro for initializing enemy stats.
 MACRO enemy
 	ld [wEnemyID], a
@@ -64,15 +58,15 @@ ret
 .enemy2
 cp 1
 jr nz, .enemy3
-enemy 5, 3, 1, 3, 2, MonsterText.brute, GoblinMetasprite
+enemy 5, 3, 1, 3, 2, MonsterText.brute, BruteMetasprite
 ret
 .enemy3
 cp 2
 jr nz, .enemy4
-enemy 2, 1, 0, 1, 3, MonsterText.goblin, GoblinMetasprite
+enemy 2, 1, 0, 1, 3, MonsterText.saber, SaberMetasprite
 ret
 .enemy4
-enemy 2, 1, 0, 10, 10, MonsterText.goblin, GoblinMetasprite
+enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
 ret
 
 XPToNext:: db $00, $05, $20, $45, $80

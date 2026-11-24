@@ -11,6 +11,7 @@ InitBattle::
 	call WaitUntilVBlank
 	; draw enemy sprite
 	get_metasprite_address_from_ptr wEnemy.metasprite
+	; TODO add check for enemy ID, shift sprite if it's rex
 	render_metasprite 0, 72+16, 56+8
 
 	set_obj_palette %10000000, Palettes.allBlack

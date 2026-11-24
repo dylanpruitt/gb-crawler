@@ -39,15 +39,7 @@ EntryPoint::
 	ld a, 0
 	ld [rLCDC], a
 
-	; Initialize tiles/tilemaps
-	ld de, GoblinSprite
-    ld hl, $8000
-    ld bc, GoblinSpriteEnd - GoblinSprite
-    call MemCopy
-
-    ld de, CursorSprite
-    ld bc, CursorSpriteEnd - CursorSprite
-    call MemCopy
+	call InitEnemySprites
 
     ld de, ChestTiles
     ld bc, ChestTilesEnd - ChestTiles
