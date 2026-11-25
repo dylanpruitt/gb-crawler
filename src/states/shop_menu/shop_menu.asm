@@ -1,35 +1,5 @@
 INCLUDE "hardware.inc"
 
-; states
-; main
-;	-> cursor goes up/down for state options
-;	-> need to render brian
-;	-> need to play shop theme
-;	-> A+exit or B exits, otherwise A press selects that state
-;	-> B press on substates goes back here
-;	-> shop
-;		-> display list of items (cursor selects)
-;		-> A selects, can player afford?
-;			-> yes: go to pickNum
-;			-> no: display message "this ain't a charity!", wait for a press, back to shop state loop
-;		-> pickNum
-;			-> show UI to select num
-;			-> L/R pick -1/+1, UP/DOWN is -5/+5? or maybe down to 1/up to max player could get?
-;			-> B goes back to shop state
-;	-> talk
-;		-> maybe 2 or 3 messages from brian?
-;		-> could cycle this in state somewhere, if not it's not that deep, doesn't need to be saved
-;	-> exit
-;		-> fade out and move player, then return to Main
-
-;	temp layout? think this makes sense:
-;	shop_menu.asm (main)
-;	shop_items.asm (shop)
-; 	pick_num_items.asm (pickNum)
-;	talk.asm (talk)
-;  exit.asm (exit)
-
-
 SECTION "Shop Menu", ROM0
 ShopMenuInit::
 	xor a
@@ -37,6 +7,12 @@ ShopMenuInit::
 	ld [wCursor], a
 
 	call ClearBottomUI
+
+	ld a, 112
+	ld [wCursorY], a
+	ld a, 80
+	ld [wCursorX], a
+	call DrawCursor
 
 	ld hl, $99AA
 	ld [hl], $01
@@ -69,11 +45,6 @@ ShopMenuInit::
 	ld hl, $9A0B
 	call DrawText
 
-	ld a, 112
-	ld [wCursorY], a
-	ld a, 80
-	ld [wCursorX], a
-	call DrawCursor
 ShopMenuMain:
    halt
    call UpdateKeys

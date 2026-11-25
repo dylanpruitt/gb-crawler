@@ -1,36 +1,6 @@
 INCLUDE "hardware.inc"
 
-; states
-; main
-;	-> cursor goes up/down for state options
-;	-> need to render brian
-;	-> need to play shop theme
-;	-> A+exit or B exits, otherwise A press selects that state
-;	-> B press on substates goes back here
-;	-> shop
-;		-> display list of items (cursor selects)
-;		-> A selects, can player afford?
-;			-> yes: go to pickNum
-;			-> no: display message "this ain't a charity!", wait for a press, back to shop state loop
-;		-> pickNum
-;			-> show UI to select num
-;			-> L/R pick -1/+1, UP/DOWN is -5/+5? or maybe down to 1/up to max player could get?
-;			-> B goes back to shop state
-;	-> talk
-;		-> maybe 2 or 3 messages from brian?
-;		-> could cycle this in state somewhere, if not it's not that deep, doesn't need to be saved
-;	-> exit
-;		-> fade out and move player, then return to Main
-
-;	temp layout? think this makes sense:
-;	shop_menu.asm (main)
-;	shop_items.asm (shop)
-; 	pick_num_items.asm (pickNum)
-;	talk.asm (talk)
-;  exit.asm (exit)
-
 SECTION "Buy Screen Logic", ROM0
-
 HandleBuyState::
 	xor a
 	ld [wCursor], a
@@ -142,26 +112,53 @@ CheckA:
 	and a, PAD_A
 	jr z, CheckB
 
-	call ClearBottomUI
-	call ClearLeftoverUI
-
-	ld a, [wCursor]
-	cp 0
-	jr nz, .checkTalk
-	; TODO buy state: jp ItemInit ; 0
-	.checkTalk
-	cp 1
-	jp z, HandleTalkState
-	jr HandleStateExit
+	jr CheckIfPlayerCanAffordItem
 
 CheckB:
 	ld a, [wNewKeys]
 	and a, PAD_B
 	jp z, BuyMenuMain
-HandleStateExit:
-	; TODO add fade out and stuff for when this gets UI stuff gets called from HandleRoom
-	call HideCursor
-	call ClearBottomUI
-	call ClearLeftoverUI
-
 	jp ShopMenuInit
+
+CheckIfPlayerCanAffordItem:
+	ld a, [wCursor]
+	cp 0
+	jr nz, .other
+	; b is item price - 3 gold if player picked herb, 5 for everything else
+	ld b, 3
+	jr .next
+
+	.other
+	ld b, 5
+
+	.next
+	ld a, [wPlayer.gold]
+	cp b
+	jp nc, HandlePickNumItems
+
+	; if player can't afford item, print a message and return to HandleBuyState
+	ld a, [wTalkState]
+	and %00000001
+
+	cp 0
+	jr nz, .1
+	ld de, ShopMenuText.broke1
+	jr .print
+
+	.1
+	ld de, ShopMenuText.broke2
+
+	.print
+	; update wTalkState
+	ld a, [wTalkState]
+	inc a
+	ld [wTalkState], a
+
+	call ClearBottomUI
+	call HideCursor
+
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	jp HandleBuyState

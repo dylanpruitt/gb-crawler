@@ -40,3 +40,37 @@ ShopMenuText::
 		db "bomb  05", "<END>"
 	.item4::
 		db "key", "<KEY_CHAR>", "  05", "<END>"
+	.broke1::
+		db "you can't afford"
+		db "<LINE>"
+		db "that!"
+		db "<END>"
+	.broke2::
+		db "this ain't a"
+		db "<LINE>"
+		db "charity!"
+		db "<END>"
+	.buyingItem1::
+		db "buying herb  x", "<END>"
+	.buyingItem2::
+		db "buying repel x", "<END>"
+	.buyingItem3::
+		db "buying bomb  x", "<END>"
+	.buyingItem4::
+		db "buying key   x", "<END>"
+	.numItemsToBuy::
+		db "<NUM>"
+		dw wAmountToBuy
+		db "<END>"
+	.totalCost::
+		db "costs  "
+		db "<NUM>"
+		dw wTotalItemCost
+		db " gold"
+		db "<END>"
+	.haveGold::
+		db "have   "
+		db "<NUM>"
+		dw wPlayer.gold
+		db " gold"
+		db "<END>"
