@@ -10,7 +10,7 @@ SECTION "Cursor Utils", ROM0
 ; @param wCursorY: Y coordinate to draw to (adds 16 to show on screen)
 ; @param wCursorX: X coordinate to draw to (adds 8 to show on screen)
 DrawCursor::
-	ld hl, STARTOF(OAM) + 64
+	ld hl, STARTOF(OAM) + 156
 	ld a, [wCursorY]
 	add 16
 	ld [hli], a
@@ -25,7 +25,7 @@ DrawCursor::
 
 ; Moves cursor to 0,0 to hide it.
 HideCursor::
-	ld hl, STARTOF(OAM) + 64
+	ld hl, STARTOF(OAM) + 156
 	xor a
 	ld [hli], a
 	ld [hl], a
@@ -50,7 +50,7 @@ LogicalCursorSub::
 ; Add to cursor Y position.
 ; @param b: amount to add to cursor Y position.
 PhysicalCursorAddY::
-	ld hl, STARTOF(OAM) + 64
+	ld hl, STARTOF(OAM) + 156
 	ld a, [hl]
 	add b
 	ld [hl], a
@@ -59,7 +59,7 @@ PhysicalCursorAddY::
 ; Add to cursor X position.
 ; @param b: amount to add to cursor X position.
 PhysicalCursorAddX::
-	ld hl, STARTOF(OAM) + 65
+	ld hl, STARTOF(OAM) + 157
 	ld a, [hl]
 	add b
 	ld [hl], a
@@ -68,7 +68,7 @@ PhysicalCursorAddX::
 ; Subtract from cursor Y position.
 ; @param b: amount to subtract from cursor Y position.
 PhysicalCursorSubY::
-	ld hl, STARTOF(OAM) + 64
+	ld hl, STARTOF(OAM) + 156
 	ld a, [hl]
 	sub b
 	ld [hl], a
@@ -77,7 +77,7 @@ PhysicalCursorSubY::
 ; Subtract from cursor X position.
 ; @param b: amount to subtract from cursor X position.
 PhysicalCursorSubX::
-	ld hl, STARTOF(OAM) + 65
+	ld hl, STARTOF(OAM) + 157
 	ld a, [hl]
 	sub b
 	ld [hl], a
