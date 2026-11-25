@@ -1,3 +1,4 @@
+INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 
 SECTION "Metasprite State", WRAM0
@@ -32,8 +33,16 @@ RenderMetasprite::
 	cp END_METASPRITE
 	ret z
 
-	; set sprite Y position
+	; store Y position in b so I can check rLY with a
 	ld b, a
+	; if outside of VBlank, wait until it's safe to edit OAM
+	ld a, [rLY]
+	cp 144
+	jp nc, .ok
+	halt
+	.ok
+
+	; set sprite Y position
 	ld a, [wYPosition]
 	add b
 	ld [hli], a
@@ -80,6 +89,13 @@ HideMetasprite::
 	ld a, [de]
 	cp END_METASPRITE
 	ret z
+
+	; if outside of VBlank, wait until it's safe to edit OAM
+	ld a, [rLY]
+	cp 144
+	jp nc, .ok
+	halt
+	.ok
 
 	xor a   
 	ld [hli], a ; set sprite Y position
