@@ -102,15 +102,3 @@ MainCheckB:
 	call ClearLeftoverUI
 
 	jp Main
-
-; Removes 'CMD' text + stray menu tile from UI.
-ClearLeftoverUI:
-	ld a, $02
-	ld hl, $99AB
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-
-	ld hl, $9A2A
-	ld [hl], $06
-	ret

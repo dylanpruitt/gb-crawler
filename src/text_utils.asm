@@ -200,3 +200,15 @@ ClearBottomUI::
     ld [bc], a
 
 	ret
+
+; Removes 'CMD' text + stray menu tile from UI for shop/pause menu.
+ClearLeftoverUI::
+    ld a, $02
+    ld hl, $99AB
+    ld [hli], a
+    ld [hli], a
+    ld [hli], a
+
+    ld hl, $9A2A
+    ld [hl], $06
+    ret
