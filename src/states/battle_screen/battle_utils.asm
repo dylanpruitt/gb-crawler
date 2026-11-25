@@ -1,6 +1,25 @@
 INCLUDE "src/constants.inc"
 
 SECTION "Battle Utils", ROM0
+XPToNext:: db $00, $03, $11, $30, $60
+
+InitInventory::
+	ld hl, wInventory
+	ld a, IHERB ; add 1 herb
+	ld [hli], a
+	ld a, $04
+	ld [hli], a
+	ld a, IREPEL ; add 1 repel
+	ld [hli], a
+	ld a, $01
+	ld [hli], a
+	ld a, INONE ; no item in this space
+	ld [hli], a
+	ld [hli], a
+	ld a, IBOMB ; add 1 bomb
+	ld [hli], a
+	ld a, $01
+	ld [hli], a
 
 ; Macro for initializing enemy stats.
 MACRO enemy
@@ -29,24 +48,6 @@ MACRO enemy
 	ld [hl], a
 ENDM
 
-InitInventory::
-	ld hl, wInventory
-	ld a, IHERB ; add 1 herb
-	ld [hli], a
-	ld a, $04
-	ld [hli], a
-	ld a, IREPEL ; add 1 repel
-	ld [hli], a
-	ld a, $01
-	ld [hli], a
-	ld a, INONE ; no item in this space
-	ld [hli], a
-	ld [hli], a
-	ld a, IBOMB ; add 1 bomb
-	ld [hli], a
-	ld a, $01
-	ld [hli], a
-
 ; Initializes enemy state. Uses hl to set wEnemy stats.
 ; @param a: enemy ID
 InitEnemy::
@@ -68,5 +69,3 @@ ret
 .enemy4
 enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
 ret
-
-XPToNext:: db $00, $05, $20, $45, $80
