@@ -11,7 +11,7 @@ InitBattle::
 
 	call InitEnemy
 
-	call WaitUntilVBlank
+	halt
 
 	; shift metasprite position based on enemy ID
 	ld a, [wEnemyID]
@@ -217,7 +217,7 @@ HandlePickingItemCursor:
     ld b, 2
     call LogicalCursorSub
 
-    call WaitUntilVBlank
+    halt
     ld b, 8
     call PhysicalCursorSubY
     jp PickingItem.loop
@@ -234,7 +234,7 @@ HandlePickingItemCursor:
     ld b, 2
     call LogicalCursorAdd
 
-    call WaitUntilVBlank
+    halt
     ld b, 8
     call PhysicalCursorAddY
     jp PickingItem.loop
@@ -251,7 +251,7 @@ HandlePickingItemCursor:
     ld b, 1
     call LogicalCursorSub
 
-    call WaitUntilVBlank
+    halt
     ld b, 64
     call PhysicalCursorSubX
     jp PickingItem.loop
@@ -268,7 +268,7 @@ HandlePickingItemCursor:
     ld b, 1
     call LogicalCursorAdd
 
-    call WaitUntilVBlank
+    halt
     ld b, 64
     call PhysicalCursorAddX
     jp PickingItem.loop

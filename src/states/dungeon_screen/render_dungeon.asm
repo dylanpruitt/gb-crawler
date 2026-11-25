@@ -13,7 +13,7 @@ RenderDungeonView::
 	call ClearBuffer
 	call UpdateWTilemapBuffer
 
-	call WaitUntilVBlank
+	halt
 	call RenderWTilemapBuffer
 
 	xor a

@@ -68,7 +68,7 @@ Init::
     ld [wRepeatEnabled], a
 
     call ComputeTilesToRender
-    call WaitUntilVBlank
+    halt
     call RenderDungeonView
 
 Main::
@@ -200,7 +200,7 @@ HandleSolidTileInteract:
 	call DrawTypewriterText
 	call WaitForAPress
 	
-	call WaitUntilVBlank
+	halt
 	call ClearBottomUI
 
 	ld a, 1
@@ -212,7 +212,7 @@ HandleSolidTileInteract:
 	call DrawTypewriterText
 	call WaitForAPress
 
-	call WaitUntilVBlank
+	halt
 	call ClearBottomUI
 	jp Main
 

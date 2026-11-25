@@ -11,7 +11,7 @@ SECTION "Text Logic", ROM0
 ; @param de: source string
 ; @param hl: address to write to
 DrawTypewriterText::
-    call WaitUntilVBlank
+    halt
 .loop
 	ld a, [wTextSpeed]
 	ld [wVBlankCount], a
@@ -37,7 +37,7 @@ DrawTypewriterText::
 DrawTextUnsafe::
     jr DrawText.loop
 DrawText::
-    call WaitUntilVBlank
+    halt
 .loop
     ld a, [de]
     inc de

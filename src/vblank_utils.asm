@@ -21,7 +21,3 @@ WaitForVBlankLoop::
     ld [wVBlankCount], a
     ret z
     jr .loop
-
-WaitUntilVBlank::
-	halt
-	ret

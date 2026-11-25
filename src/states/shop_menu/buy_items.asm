@@ -81,7 +81,7 @@ HandleUp:
 	ld b, 2
 	call LogicalCursorSub
 
-	call WaitUntilVBlank
+	halt
 	ld b, 8
 	call PhysicalCursorSubY
 	jr BuyMenuMain
@@ -98,7 +98,7 @@ HandleLeft:
 	ld b, 1
 	call LogicalCursorSub
 
-	call WaitUntilVBlank
+	halt
 	ld b, 72
 	call PhysicalCursorSubX
 	jr BuyMenuMain
@@ -115,7 +115,7 @@ HandleDown:
 	ld b, 2
 	call LogicalCursorAdd
 
-	call WaitUntilVBlank
+	halt
 	ld b, 8
 	call PhysicalCursorAddY
 	jr BuyMenuMain
@@ -132,7 +132,7 @@ HandleRight:
 	ld b, 1
 	call LogicalCursorAdd
 
-	call WaitUntilVBlank
+	halt
 	ld b, 72
 	call PhysicalCursorAddX
 	jr BuyMenuMain
