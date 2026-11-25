@@ -74,3 +74,8 @@ ShopMenuText::
 		dw wPlayer.gold
 		db " gold"
 		db "<END>"
+	.boughtStuff::
+		db "thanks for doing"
+		db "<LINE>"
+		db "business."
+		db "<END>"

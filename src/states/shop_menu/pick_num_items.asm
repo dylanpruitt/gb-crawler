@@ -1,4 +1,5 @@
 INCLUDE "hardware.inc"
+INCLUDE "src/constants.inc"
 
 SECTION "Pick Num Items State", WRAM0
 wItemMaxAmount:: db ; stores max amount of item player could buy
@@ -150,13 +151,67 @@ CheckA:
 	ld a, [wNewKeys]
 	and a, PAD_A
 	jr z, CheckB
-	; TODO replace this with actually buying items
-	jp PickNumMain
+	jr BuyItems
 
 CheckB:
 	ld a, [wNewKeys]
 	and a, PAD_B
 	jp z, PickNumMain
+	jp HandleBuyState
+
+BuyItems:
+	; update player gold
+	ld a, [wTotalItemCost]
+	ld b, a
+	ld a, [wPlayer.gold]
+	sub b
+	daa
+	ld [wPlayer.gold], a
+
+	; if player bought dungeon keys, update wDungeonKeys. otherwise add items to inventory below
+	ld a, [wCursor]
+	cp 3
+	jr nz, .addItems
+
+	ld a, [wDungeonKeys]
+	ld b, a
+	ld a, [wAmountToBuy]
+	add b
+	daa
+	ld [wDungeonKeys], a
+
+	jr .next
+
+	.addItems
+	; set item type
+	ld a, [wCursor]
+	cp 0
+	jr nz, .1
+	ld a, IHERB
+	jr .addItemsNext
+	.1
+	cp 1
+	jr nz, .2
+	ld a, IREPEL
+	jr .addItemsNext
+	.2
+	ld a, IBOMB
+
+	.addItemsNext
+	ld [wItemType], a
+	ld a, [wAmountToBuy]
+	ld [wItemAmount], a
+	call AddItemsToInventory
+
+	.next
+	halt
+	call ClearBottomUI
+
+	ld de, ShopMenuText.boughtStuff
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
 	jp HandleBuyState
 
 ; @param wCursor: index of item player is buying (set in buy_items.asm)

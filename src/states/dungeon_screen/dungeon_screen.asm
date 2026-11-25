@@ -34,7 +34,6 @@ Init::
     ld [wShouldRender], a
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
-    ld [wPlayer.gold], a
     ld [wLastPlayerPtr], a
 
     ld hl, wUnlockedTiles
@@ -51,6 +50,7 @@ Init::
 
     ld a, $60
 	ld [wPlayer.hp], a
+	ld [wPlayer.gold], a
 	add $20
 	daa
 	ld [wPlayer.maxHP], a
