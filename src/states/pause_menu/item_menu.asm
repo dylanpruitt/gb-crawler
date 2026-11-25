@@ -40,7 +40,7 @@ CheckUp:
 HandleUp:
 	ld a, [wCursor]
 	and %00000010
-	ret z
+	jr z, ItemMain
 
 	ld b, 2
 	call LogicalCursorSub
@@ -57,7 +57,7 @@ CheckLeft:
 HandleLeft:
 	ld a, [wCursor]
 	and %00000001
-	ret z
+	jr z, ItemMain
 
 	ld b, 1
 	call LogicalCursorSub
@@ -74,7 +74,7 @@ CheckDown:
 HandleDown:
 	ld a, [wCursor]
 	and %00000010
-	ret nz
+	jr nz, ItemMain
 
 	ld b, 2
 	call LogicalCursorAdd
@@ -91,7 +91,7 @@ CheckRight:
 HandleRight:
 	ld a, [wCursor]
 	and %00000001
-	ret nz
+	jr nz, ItemMain
 
 	ld b, 1
 	call LogicalCursorAdd

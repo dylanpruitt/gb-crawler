@@ -71,12 +71,12 @@ BuyMenuMain:
    call UpdateKeys
 CheckUp:
 	ld a, [wNewKeys]
-   	and a, PAD_UP
-   	jr z, CheckLeft
+   and a, PAD_UP
+   jr z, CheckLeft
 HandleUp:
 	ld a, [wCursor]
 	and %00000010
-	ret z
+	jr z, BuyMenuMain
 
 	ld b, 2
 	call LogicalCursorSub
@@ -87,13 +87,13 @@ HandleUp:
 	jr BuyMenuMain
 
 CheckLeft:
-   	ld a, [wNewKeys]
-   	and a, PAD_LEFT
-   	jr z, CheckDown
+   ld a, [wNewKeys]
+   and a, PAD_LEFT
+   jr z, CheckDown
 HandleLeft:
 	ld a, [wCursor]
 	and %00000001
-	ret z
+	jr z, BuyMenuMain
 
 	ld b, 1
 	call LogicalCursorSub
@@ -104,13 +104,13 @@ HandleLeft:
 	jr BuyMenuMain
 
 CheckDown:
-   	ld a, [wNewKeys]
-   	and a, PAD_DOWN
-   	jr z, CheckRight
+   ld a, [wNewKeys]
+   and a, PAD_DOWN
+   jr z, CheckRight
 HandleDown:
 	ld a, [wCursor]
 	and %00000010
-	ret nz
+	jr nz, BuyMenuMain
 
 	ld b, 2
 	call LogicalCursorAdd
@@ -122,12 +122,12 @@ HandleDown:
 
 CheckRight:
 	ld a, [wNewKeys]
-   	and a, PAD_RIGHT
-   	jr z, CheckA
+   and a, PAD_RIGHT
+   jr z, CheckA
 HandleRight:
 	ld a, [wCursor]
 	and %00000001
-	ret nz
+	jr nz, BuyMenuMain
 
 	ld b, 1
 	call LogicalCursorAdd
