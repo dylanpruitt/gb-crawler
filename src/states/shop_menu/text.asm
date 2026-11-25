@@ -32,3 +32,11 @@ ShopMenuText::
 		db "<END>"
 	.talk4::
 		db "i hate this job.", "<END>"
+	.item1::
+		db "herb  03", "<END>"
+	.item2::
+		db "repel 05", "<END>"
+	.item3::
+		db "bomb  05", "<END>"
+	.item4::
+		db "key", "<KEY_CHAR>", "  05", "<END>"

@@ -120,7 +120,7 @@ CheckA:
 	ld a, [wCursor]
 	cp 0
 	jr nz, .checkTalk
-	; TODO buy state: jp ItemInit ; 0
+	jp HandleBuyState
 	.checkTalk
 	cp 1
 	jp z, HandleTalkState
