@@ -166,6 +166,8 @@ PrintStringPointer:
 
 ; Clears bottom UI tilemap. Modifies a/bc.
 ClearBottomUI::
+    halt
+
 	ld bc, $99A1 ; address at start of dungeon screen
 	ld a, $02 ; store tile value to update
 
