@@ -1,4 +1,7 @@
 INCLUDE "src/constants.inc"
+SECTION "Item Vars", WRAM0
+wItemType:: db ; INONE, IHERB, IBOMB, IREPEL
+wItemAmount:: db ; used in AddItemsToInventory to add certain number of wItemType items
 
 SECTION "Item Utils", ROM0
 ; Logic for player to use items during battle. Assumes this won't be called on an item with INONE.
@@ -263,4 +266,68 @@ DrawItemPicker::
 	ld de, BattleText.item4
 	ld hl, $99EA
 	call DrawText
+	ret
+
+; Adds items to inventory, stacking them if the item type already exists in player inventory
+; @param wItemType: type of item to add
+; @param wItemAmount: number of item to add
+AddItemsToInventory::
+	ld a, [wItemType]
+	ld b, a
+	ld c, 0
+	ld hl, wInventory
+
+	; if item type already exists in inventory, stack those items instead of adding to new slot
+	.loop
+	ld a, [hl]
+	cp b
+	jr z, .addItems
+
+	ld a, c
+	cp 3
+	jr z, .checkEmpty
+
+	inc c
+	; offset to next item type
+	inc hl
+	inc hl
+	jr .loop
+
+	; check for empty slot to use - should always have at least one open since the demo only has 3 items
+	.checkEmpty
+	ld c, 0
+	ld hl, wInventory
+
+	.loop2
+	ld a, [hl]
+	cp INONE
+	jr z, .useEmptySlot
+
+	ld a, c
+	cp 3
+	ret z
+
+	inc c
+	; offset to next item type
+	inc hl
+	inc hl
+	jr .loop2
+
+	.useEmptySlot
+	; change INONE slot to item type + initialize item amount to wItemAmount 
+	ld a, b
+	ld [hli], a
+	ld a, [wItemAmount]
+	ld [hl], a
+	ret
+
+	.addItems
+	ld a, [wItemAmount]
+	ld c, a
+	; next byte stores item amount
+	inc hl
+	ld a, [hl]
+	add c
+	daa
+	ld [hl], a
 	ret
