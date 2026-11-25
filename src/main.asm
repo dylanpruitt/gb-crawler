@@ -125,7 +125,7 @@ EntryPoint::
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
 
-    init_audio_engine
+    call InitAudioEngine
     
     ld a, IF_VBLANK
     ldh [rIE], a

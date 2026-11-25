@@ -62,10 +62,12 @@ InitBattle::
 	ld a, [wEnemyID]
 	cp 3 ; play boss theme if enemy is Rex
 	jr nz, .battle1
-	play_song SongBattle2
+	ld de, SongBattle2
+	call PlaySong
 	jr InitCommandPhase
 	.battle1
-	play_song SongBattle1
+	ld de, SongBattle1
+	call PlaySong
 
 InitCommandPhase:: ; TODO update with better name - this is actually just setting UI for the cmd menu...
 	xor a

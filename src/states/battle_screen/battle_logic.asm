@@ -74,7 +74,7 @@ CheckEnemyDied::
 	cp 0
 	jp nz, EnemyPhase
 
-	stop_playing_audio
+	call StopPlayingAudio
 
 	; fade out enemy metasprite
 	obj_palette_fade_in %10000000
@@ -191,7 +191,7 @@ CheckPlayerDied:
 	cp 0
 	jp nz, InitCommandPhase
 
-	stop_playing_audio
+	call StopPlayingAudio
 
 	ld de, BattleText.gameOver
 	ld hl, $99C1
@@ -228,7 +228,7 @@ EscapeBattle::
 	call WaitForAPress
 	call ClearBottomUI
 
-	stop_playing_audio
+	call StopPlayingAudio
 
 	; fade out enemy metasprite
 	obj_palette_fade_in %10000000
