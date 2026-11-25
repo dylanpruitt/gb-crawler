@@ -2,9 +2,9 @@ INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 
 SECTION "Pick Num Items State", WRAM0
-wItemMaxAmount:: db ; stores max amount of item player could buy
+wItemMaxAmount:: db ; stores max amount of item player could buy - var is in BCD format
 wAmountToBuy:: db ; amount of item player currently has selected
-wTotalItemCost:: db ; tracks cost of buying wAmountToBuy items
+wTotalItemCost:: db ; tracks cost of buying wAmountToBuy items - var is in BCD format
 wItemCost:: db ; cost of one item player has selected
 
 SECTION "Pick Num Items Logic", ROM0
@@ -67,14 +67,13 @@ HandleUp:
 	cp 6
 	jr c, .highBound
 
-	sub 5
 	ld b, a
 	ld a, [wAmountToBuy]
-	cp b
-	jr nc, .highBound
-
 	add 5
 	daa
+
+	cp b
+	jr nc, .highBound
 	jr .next
 
 	.highBound
@@ -225,7 +224,14 @@ CalculateItemMaxAmount:
 	cp b
 	jr c, .end
 	sub b
-	inc c
+	daa
+
+	ld d, a
+	ld a, c
+	add 1
+	daa
+	ld c, a
+	ld a, d
 	jr .loop
 
 	.end
@@ -264,8 +270,14 @@ CalculateTotalItemCost:
 	add c
 	daa
 	ld [wTotalItemCost], a
-	inc d
+
+	; wAmountToBuy uses BCD so I have to use daa here instead of a simple 'inc d'
+	; otherwise a value like '20' will be treated as $20 (32)
 	ld a, d
+	add 1
+	daa
+	ld d, a
+
 	cp b
 	jr c, .loop
 
