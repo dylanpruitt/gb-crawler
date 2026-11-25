@@ -9,6 +9,8 @@ InitBattle::
 	ld [wCursor], a
 	ld [wAIState], a
 
+	; use wPlayerArea to determine what enemy to fight
+	ld a, [wPlayerArea]
 	call InitEnemy
 
 	halt

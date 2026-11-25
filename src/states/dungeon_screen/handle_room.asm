@@ -15,6 +15,9 @@ HandleRoom::
 	ld b, $A3
 	ld c, $00
 	call MovePlayer
+
+	ld a, 1
+	ld [wPlayerArea], a
 	ret
 
 	.a3
@@ -24,6 +27,9 @@ HandleRoom::
 	ld b, $C3
 	ld c, $02
 	call MovePlayer
+
+	xor a
+	ld [wPlayerArea], a
 	ret
 
 	; TODO temp for rooms that don't get checked

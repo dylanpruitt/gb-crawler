@@ -30,6 +30,7 @@ Init::
 	ld [wStepsUntilBattle], a
 
     xor a
+    ld [wPlayerArea], a
     ld [wDungeonKeys], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a

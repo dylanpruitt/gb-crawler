@@ -2,6 +2,7 @@ INCLUDE "src/charmap.inc"
 
 SECTION "Dungeon Variables", WRAM0
 wPlayerPosition:: db
+wPlayerArea:: db
 wPlayerDirection:: db
 wStepsUntilBattle:: db
 wDungeonKeys:: db
