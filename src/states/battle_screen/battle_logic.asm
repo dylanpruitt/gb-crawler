@@ -1,6 +1,5 @@
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Logic", ROM0
 PlayerAttack::
@@ -77,7 +76,9 @@ CheckEnemyDied::
 	call StopPlayingAudio
 
 	; fade out enemy metasprite
-	obj_palette_fade_in %10000000
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	call OBJPaletteFadeIn
 
 	ld h, HIGH(wEnemy.metasprite)
 	ld l, LOW(wEnemy.metasprite)
@@ -87,7 +88,10 @@ CheckEnemyDied::
 	ld [wOAMOffset], a
 	call HideMetasprite
 
-	set_obj_palette %10000000, Palettes.monochromeUI
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
 
 	ld a, 1
 	ld [wRepeatEnabled], a
@@ -231,7 +235,9 @@ EscapeBattle::
 	call StopPlayingAudio
 
 	; fade out enemy metasprite
-	obj_palette_fade_in %10000000
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	call OBJPaletteFadeIn
 
 	ld h, HIGH(wEnemy.metasprite)
 	ld l, LOW(wEnemy.metasprite)
@@ -241,7 +247,10 @@ EscapeBattle::
 	ld [wOAMOffset], a
 	call HideMetasprite
 
-	set_obj_palette %10000000, Palettes.monochromeUI
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
 
 	ld a, 1
 	ld [wRepeatEnabled], a

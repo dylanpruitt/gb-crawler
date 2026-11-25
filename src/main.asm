@@ -1,7 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "VBlank Interrupt", ROM0[$0040]
 VBlankInterrupt:
@@ -105,10 +104,21 @@ EntryPoint::
 	ld hl, $9A22
 	call DrawTextUnsafe
 
-	; During the first (blank) frame, initialize display registers
-	set_bg_palette %10000000, Palettes.dungeonA1
-	set_bg_palette %10001000, Palettes.monochromeUI
-	set_obj_palette %10000000, Palettes.monochromeUI
+	; initialize palettes
+	ld a, %10000000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call SetBGPalette
+
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetBGPalette
+
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call SetOBJPalette
 
 	ld a, 1
 	ld [rVBK], a

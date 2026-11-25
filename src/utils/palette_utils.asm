@@ -1,13 +1,20 @@
 INCLUDE "hardware.inc"
 
-; @param 1: BGPI value to set
-MACRO bg_palette_fade_in
-    call WaitUntilVBlank
+SECTION "Palette Util State", WRAM0
+wBGPIToSet:: db
+wOBPIToSet:: db
 
-    ld a, \1
+SECTION "Palette Utils", ROM0
+
+; @param wBGPIToSet: BGPI value to set
+BGPaletteFadeIn::
+    halt
+
+    ld a, [wBGPIToSet]
     ld [rBGPI], a
-    
+
     REPT 4
+        ; TODO: $FF7F could be replaced with wFadeTo value?
         ld a, $7F
         ld [rBGPD], a
         ld a, $FF
@@ -17,16 +24,16 @@ MACRO bg_palette_fade_in
         ld [wVBlankCount], a
         call WaitForVBlankLoop
     ENDR
-ENDM
 
-; @param 1: BGPI value to set
-; @param 2: address of palette to read
-MACRO bg_palette_fade_out
-    call WaitUntilVBlank
+    ret
 
-    ld a, \1
+; @param wBGPIToSet: BGPI value to set
+; @param hl: address of palette to read
+BGPaletteFadeOut::
+    halt
+
+    ld a, [wBGPIToSet]
     ld [rBGPI], a
-    ld hl, \2
 
     REPT 4
         ld a, [hli]
@@ -38,39 +45,40 @@ MACRO bg_palette_fade_out
         ld [wVBlankCount], a
         call WaitForVBlankLoop
     ENDR
-ENDM
 
-; @param 1: BGPI value to set
-; @param 2: address of palette to read
-MACRO set_bg_palette
-    ld a, \1
+    ret
+
+; @param wBGPIToSet: BGPI value to set
+; @param hl: address of palette to read
+SetBGPalette::
+    ld a, [wBGPIToSet]
     ld [rBGPI], a
-    ld hl, \2
 
     REPT 8
         ld a, [hli]
         ld [rBGPD], a
     ENDR
-ENDM
 
-; @param 1: BGPI value to set
-; @param 2: address of palette to read
-MACRO set_obj_palette
-    ld a, \1
+    ret
+
+; @param wOBPIToSet: OBPI value to set
+; @param hl: address of palette to read
+SetOBJPalette::
+    ld a, [wOBPIToSet]
     ld [rOBPI], a
-    ld hl, \2
 
     REPT 8
         ld a, [hli]
         ld [rOBPD], a
     ENDR
-ENDM
 
-; @param 1: OBPI value to set
-MACRO obj_palette_fade_in
-    call WaitUntilVBlank
+    ret
 
-    ld a, \1
+; @param wOBPIToSet: OBPI value to set
+OBJPaletteFadeIn::
+    halt
+
+    ld a, [wOBPIToSet]
     ld [rOBPI], a
     
     REPT 4
@@ -83,16 +91,16 @@ MACRO obj_palette_fade_in
         ld [wVBlankCount], a
         call WaitForVBlankLoop
     ENDR
-ENDM
 
-; @param 1: OBPI value to set
-; @param 2: address of palette to read
-MACRO obj_palette_fade_out
-    call WaitUntilVBlank
+    ret
 
-    ld a, \1
+; @param wOBPIToSet: OBPI value to set
+; @param hl: address of palette to read
+OBJPaletteFadeOut::
+    halt
+
+    ld a, [wOBPIToSet]
     ld [rOBPI], a
-    ld hl, \2
 
     REPT 4
         ld a, [hli]
@@ -104,4 +112,5 @@ MACRO obj_palette_fade_out
         ld [wVBlankCount], a
         call WaitForVBlankLoop
     ENDR
-ENDM
+
+    ret

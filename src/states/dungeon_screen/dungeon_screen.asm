@@ -1,6 +1,5 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/charmap.inc"
-INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Dungeon State Logic", ROM0
 
@@ -223,7 +222,9 @@ HandleSolidTileInteract:
 
 	call ClearBottomUI
 
-	bg_palette_fade_in %10001000
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
 
 	ld a, $80
 	ld [wTilesToRender+7], a
@@ -235,7 +236,10 @@ HandleSolidTileInteract:
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
 
-	bg_palette_fade_out %10001000, Palettes.dungeonA1
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
 
 	call HandleRoom
 

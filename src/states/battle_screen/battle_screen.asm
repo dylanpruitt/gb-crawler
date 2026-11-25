@@ -1,7 +1,6 @@
 INCLUDE "hardware.inc"
 INCLUDE "src/constants.inc"
 INCLUDE "src/audio/macros.asm"
-INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Battle Screen", ROM0
 
@@ -49,8 +48,13 @@ InitBattle::
 	
 	call RenderMetasprite
 
-	set_obj_palette %10000000, Palettes.allBlack
-	obj_palette_fade_out %10000000, Palettes.enemyGoblin
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.allBlack
+	call SetOBJPalette
+
+	ld hl, Palettes.enemyGoblin
+	call SetOBJPalette
 
 	call ClearBottomUI
 	ld de, BattleText.intro

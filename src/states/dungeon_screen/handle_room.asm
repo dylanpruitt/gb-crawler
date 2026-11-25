@@ -1,5 +1,4 @@
 INCLUDE "src/constants.inc"
-INCLUDE "src/utils/palette_macros.asm"
 
 SECTION "Room Logic", ROM0
 
@@ -41,7 +40,10 @@ HandleRoom::
 
 	ld de, ChestClosedMetasprite
 
-	set_obj_palette %10000000, Palettes.monochromeUI
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
 
 	ld a, HIGH(ChestClosedMetasprite)
 	ld [wMetaspriteAddress], a
@@ -77,7 +79,10 @@ HandleRoom::
 	jr .fade
 
 	.alreadyVisited
-	set_obj_palette %10000000, Palettes.monochromeUI
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
 
 	ld a, HIGH(ChestOpenMetasprite)
 	ld [wMetaspriteAddress], a
@@ -97,7 +102,9 @@ HandleRoom::
 	call WaitForAPress
 
 	.fade
-	bg_palette_fade_in %10001000
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
 	call HideMetasprite
 
 	call ComputeTilesToRender
@@ -105,14 +112,19 @@ HandleRoom::
 	halt
 	call ClearBottomUI
 
-	bg_palette_fade_out %10001000, Palettes.dungeonA1
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
 	ret
 
 ; Handles room logic to move player to a different position.
 ; @param b: wPlayerPosition to go to
 ; @param c: wPlayerDirection to go to
 MovePlayer:
-	bg_palette_fade_in %10001000
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
 
 	ld a, b
 	ld [wPlayerPosition], a
@@ -123,5 +135,8 @@ MovePlayer:
 	halt
 	call ClearBottomUI
 
-	bg_palette_fade_out %10001000, Palettes.dungeonA1
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
 	ret
