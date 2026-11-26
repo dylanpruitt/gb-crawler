@@ -49,7 +49,37 @@ HandleBossRoom::
 	jp Main
 HandleAmbushRoom::
 	jp Main
+
+; Handles logic for room where player finds the dungeon map. 
 HandleMapRoom::
+	call CheckRoomAlreadyVisited
+	cp 1
+	jp z, .alreadyVisited
+
+	call MarkRoomAsVisited
+	call DrawChestOpenAnimation
+
+	ld de, DungeonText.foundMap
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	ld de, DungeonText.foundMap2
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	ld a, 1
+	ld [wHasDungeonMap], a
+
+	jr .fade
+
+	.alreadyVisited
+	call ChestAlreadyOpen
+
+	.fade
+	call FadeOutRoom
 	jp Main
 
 ; Handles logic for room where player gets a dungeon key.
@@ -84,11 +114,13 @@ HandleKeyRoom::
 CheckRoomAlreadyVisited::
 	; TODO temp stub while I iron out rest of the stuff
 	ld a, [wEnteredRooms]
+	ret
 
 MarkRoomAsVisited:
 	; TODO temp stub while I iron out rest of the stuff
 	ld a, 1
 	ld [wEnteredRooms], a
+	ret
 
 DrawChestOpenAnimation::
 	ld de, ChestClosedMetasprite
@@ -96,6 +128,7 @@ DrawChestOpenAnimation::
 	ld a, %10000000
 	ld [wOBPIToSet], a
 	ld hl, Palettes.monochromeUI
+	halt
 	call SetOBJPalette
 
 	ld a, HIGH(ChestClosedMetasprite)
@@ -126,6 +159,7 @@ ChestAlreadyOpen::
 	ld a, %10000000
 	ld [wOBPIToSet], a
 	ld hl, Palettes.monochromeUI
+	halt
 	call SetOBJPalette
 
 	ld a, HIGH(ChestOpenMetasprite)

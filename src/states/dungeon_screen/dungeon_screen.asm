@@ -36,6 +36,7 @@ Init::
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
     ld [wLastPlayerPtr], a
+    ld [wHasDungeonMap], a
 
     ld hl, wUnlockedTiles
     ld [hli], a
@@ -156,6 +157,11 @@ CheckSelect:
 	ld a, [wNewKeys]
 	and a, PAD_SELECT
 	jp z, CheckStart
+	; exit early if player hasn't found the map yet
+	ld a, [wHasDungeonMap]
+	cp 1
+	jp nz, Main
+
 	call HandleMinimap
 	jp Main
 CheckStart:

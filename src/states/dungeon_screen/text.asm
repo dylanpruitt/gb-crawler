@@ -29,3 +29,9 @@ DungeonText::
 		db "<KEY_CHAR> <NUM>"
 		dw wDungeonKeys
 		db "<END>"
+	.foundMap:: db "found a map!", END_STRING_CHAR
+	.foundMap2::
+		db "press select to"
+		db "<LINE>"
+		db "view the map."
+		db "<END>"

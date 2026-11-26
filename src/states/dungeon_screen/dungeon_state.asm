@@ -8,6 +8,7 @@ wStepsUntilBattle:: db
 wDungeonKeys:: db
 wUnlockedTiles:: ds 3
 wEnteredRooms:: db
+wHasDungeonMap:: db
 
 SECTION "Dungeon Map", ROM0, ALIGN[8]
 DungeonMap::
