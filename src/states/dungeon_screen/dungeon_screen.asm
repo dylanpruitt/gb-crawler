@@ -72,7 +72,11 @@ Init::
     ld [wRepeatEnabled], a
 
     call ComputeTilesToRender
-    halt
+    call GetAreaPalette
+    ld a, %10001000
+	ld [wBGPIToSet], a
+	call SetBGPalette
+	halt
     call RenderDungeonView
 
 Main::

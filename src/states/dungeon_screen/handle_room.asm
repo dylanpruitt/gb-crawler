@@ -43,18 +43,12 @@ HandleRoom::
 	cp $84
 	jp nz, .move4
 
-	ld a, 1
-	ld [wPlayerArea], a
-
 	ld b, $82
 	jp HandleMoveRoom
 
 	.move4
 	cp $82
 	jp nz, .move5
-
-	ld a, 0
-	ld [wPlayerArea], a
 
 	ld b, $84
 	jp HandleMoveRoom

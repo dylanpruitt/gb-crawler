@@ -273,9 +273,9 @@ FadeOutRoom::
 	halt
 	call ClearBottomUI
 
+	call GetAreaPalette
 	ld a, %10001000
 	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
 	call BGPaletteFadeOut
 
 	ret
@@ -285,4 +285,22 @@ TurnPlayerAround::
 	add 2
 	and %00000011
 	ld [wPlayerDirection], a
+	ret
+
+; @return hl: pointer to area palette
+GetAreaPalette::
+	ld a, [wPlayerArea]
+	cp 0
+	jr nz, .1
+	ld hl, Palettes.dungeonA1
+	ret
+
+	.1
+	cp 1
+	jr nz, .2
+	ld hl, Palettes.dungeonA2
+	ret
+
+	.2
+	ld hl, Palettes.dungeonA3
 	ret
