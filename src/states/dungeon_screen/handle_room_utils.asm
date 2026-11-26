@@ -39,9 +39,38 @@ HandleItemRoom::
 	call FadeOutRoom
 	jp Main
 
-; TODO
+; Handles logic for room where player gets gold.
+; @param wGoldReward: amount of gold to add
 HandleGoldRoom::
+	call CheckRoomAlreadyVisited
+	cp 1
+	jp z, .alreadyVisited
+
+	call MarkRoomAsVisited
+	call DrawChestOpenAnimation
+
+	ld de, DungeonText.foundGold
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	ld a, [wGoldReward]
+	ld b, a
+	ld a, [wPlayer.gold]
+	add b
+	daa
+	ld [wPlayer.gold], a
+
+	jr .fade
+
+	.alreadyVisited
+	call ChestAlreadyOpen
+
+	.fade
+	call FadeOutRoom
 	jp Main
+
+; TODO
 HandleMoveRoom::
 	call MovePlayer
 	jp Main

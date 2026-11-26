@@ -10,8 +10,6 @@ DungeonText::
 		db "found "
 		db "<STRPTR>"
 		dw wItemText
-		db " "
-		db "<NUM>"
 		db " x"
 		db "<NUM>"
 		dw wItemAmount
@@ -37,3 +35,9 @@ DungeonText::
 		db "<END>"
 	.emptyRoom:: db "room is empty...", END_STRING_CHAR
 	.ambush:: db "it's an ambush!", END_STRING_CHAR
+	.foundGold::
+		db "found "
+		db "<NUM>"
+		dw wGoldReward
+		db " gold!"
+		db "<END>"
