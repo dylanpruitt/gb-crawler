@@ -28,3 +28,4 @@ wMonsterPtr:: dw
 wEnemyID:: db
 wAIState:: db
 wAmbush:: db
+wFightingBoss:: db

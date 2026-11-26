@@ -41,3 +41,8 @@ DungeonText::
 		dw wGoldReward
 		db " gold!"
 		db "<END>"
+	.bossIntro::
+		db "you sense a strong"
+		db "<LINE>"
+		db "enemy. proceed?"
+		db "<END>"

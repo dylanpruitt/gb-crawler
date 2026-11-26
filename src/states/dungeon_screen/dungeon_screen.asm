@@ -38,6 +38,7 @@ Init::
     ld [wAmbush], a
     ld [wLastPlayerPtr], a
     ld [wHasDungeonMap], a
+    ld [wFightingBoss], a
 
     ld hl, wUnlockedTiles
     ld [hli], a

@@ -7,7 +7,7 @@ HandleRoom::
 
 	; check if this is boss room
 	cp $28
-	jp z, HandleBossRoom
+	jp z, InitBossRoomPrompt
 
 	; check if this is ambush room
 	cp $25
