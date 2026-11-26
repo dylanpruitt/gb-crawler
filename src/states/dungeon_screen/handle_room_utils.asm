@@ -1,0 +1,188 @@
+SECTION "Handle Room State", WRAM0
+wGoldReward:: db
+
+SECTION "Handle Room Utils", ROM0
+
+; Handles logic for room where player gets items.
+; @param wItemType: type of item to add
+; @param wItemAmount: number of item to add
+HandleItemRoom::
+	call CheckRoomAlreadyVisited
+	cp 1
+	jp z, .alreadyVisited
+
+	call MarkRoomAsVisited
+	call DrawChestOpenAnimation
+
+	; get item name
+	ld a, [wItemType]
+	ld hl, TextLookup.item
+	add l
+	ld l, a
+	ld a, [hli]
+	ld [wItemText+1], a
+	ld a, [hl]
+	ld [wItemText], a
+
+	ld de, DungeonText.chestItem
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	call AddItemsToInventory
+	jr .fade
+
+	.alreadyVisited
+	call ChestAlreadyOpen
+
+	.fade
+	call FadeOutRoom
+	jp Main
+
+; TODO
+HandleGoldRoom::
+	jp Main
+HandleMoveRoom::
+	call MovePlayer
+	jp Main
+HandleBossRoom::
+	jp Main
+HandleAmbushRoom::
+	jp Main
+HandleMapRoom::
+	jp Main
+
+; Handles logic for room where player gets a dungeon key.
+HandleKeyRoom::
+	call CheckRoomAlreadyVisited
+	cp 1
+	jp z, .alreadyVisited
+
+	call MarkRoomAsVisited
+	call DrawChestOpenAnimation
+
+	ld de, DungeonText.chestKey
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	ld a, [wDungeonKeys]
+	add 1
+	daa
+	ld [wDungeonKeys], a
+
+	jr .fade
+
+	.alreadyVisited
+	call ChestAlreadyOpen
+
+	.fade
+	call FadeOutRoom
+	jp Main
+
+; @return a: 1 if room was visited, 0 otherwise
+CheckRoomAlreadyVisited::
+	; TODO temp stub while I iron out rest of the stuff
+	ld a, [wEnteredRooms]
+
+MarkRoomAsVisited:
+	; TODO temp stub while I iron out rest of the stuff
+	ld a, 1
+	ld [wEnteredRooms], a
+
+DrawChestOpenAnimation::
+	ld de, ChestClosedMetasprite
+
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
+
+	ld a, HIGH(ChestClosedMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestClosedMetasprite)
+	ld [wMetaspriteAddress+1], a
+	xor a
+	ld [wOAMOffset], a
+	ld a, 72 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+	call RenderMetasprite
+
+	ld a, 20
+    ld [wVBlankCount], a
+    call WaitForVBlankLoop
+
+	ld a, HIGH(ChestOpenMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestOpenMetasprite)
+	ld [wMetaspriteAddress+1], a
+	call RenderMetasprite
+
+	ret
+
+ChestAlreadyOpen::
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.monochromeUI
+	call SetOBJPalette
+
+	ld a, HIGH(ChestOpenMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(ChestOpenMetasprite)
+	ld [wMetaspriteAddress+1], a
+	xor a
+	ld [wOAMOffset], a
+	ld a, 72 + 16
+	ld [wYPosition], a
+	ld a, 56 + 8
+	ld [wXPosition], a
+	call RenderMetasprite
+
+	ld de, DungeonText.emptyChest
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	ret
+
+FadeOutRoom::
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
+	call HideMetasprite
+
+	call ComputeTilesToRender
+	call RenderDungeonView
+	halt
+	call ClearBottomUI
+
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
+	ret
+
+; Handles room logic to move player to a different position.
+; @param b: wPlayerPosition to go to
+; @param c: wPlayerDirection to go to
+MovePlayer::
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
+
+	ld a, b
+	ld [wPlayerPosition], a
+	ld a, c
+	ld [wPlayerDirection], a
+	call ComputeTilesToRender
+	call RenderDungeonView
+	halt
+	call ClearBottomUI
+
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
+	ret

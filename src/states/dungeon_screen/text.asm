@@ -6,6 +6,17 @@ DungeonText::
 	setcharmap main
 	.doorOpen:: db "the door unlocks!", END_STRING_CHAR
 	.noKeys:: db "no <KEY_CHAR>keys!", END_STRING_CHAR
+	.chestItem::
+		db "found "
+		db "<STRPTR>"
+		dw wItemText
+		db " "
+		db "<NUM>"
+		db " x"
+		db "<NUM>"
+		dw wItemAmount
+		db "!"
+		db "<END>"
 	.chestKey:: db "found a key!", END_STRING_CHAR
 	.emptyChest:: db "chest is empty!", END_STRING_CHAR
 	.hp::

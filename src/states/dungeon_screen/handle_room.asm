@@ -3,146 +3,167 @@ INCLUDE "src/constants.inc"
 SECTION "Room Logic", ROM0
 
 HandleRoom::
-	call ClearBottomUI
-
 	ld a, [wPlayerPosition]
-	cp $E6
-	jp z, .e6
 
-	cp $C3
-	jp nz, .a3
+	; check if this is boss room
+	cp $28
+	jp z, HandleBossRoom
 
-	ld b, $A3
+	; check if this is ambush room
+	cp $25
+	jp z, HandleAmbushRoom
+
+	; check if this is map room
+	cp $9A
+	jp z, HandleMapRoom
+
+	; check if this is key chest
+	cp $A1
+	jp z, HandleKeyRoom
+
+	; check if this is door to different area
+	cp $A7
+	jr nz, .move2
+
+	ld b, $87
 	ld c, $00
-	call MovePlayer
+	jp HandleMoveRoom
 
-	ld a, 1
-	ld [wPlayerArea], a
-	ret
+	.move2
+	cp $87
+	jp nz, .move3
 
-	.a3
-	cp $A3
-	jp nz, .none
-
-	ld b, $C3
+	ld b, $A7
 	ld c, $02
-	call MovePlayer
+	jp HandleMoveRoom
 
-	xor a
-	ld [wPlayerArea], a
-	ret
-
-	; TODO temp for rooms that don't get checked
-	.none
-	ret
-
-	.e6
-	ld a, [wEnteredRooms]
-	cp 1
-	jp z, .alreadyVisited
+	.move3
+	cp $84
+	jp nz, .move4
 
 	ld a, 1
-	ld [wEnteredRooms], a
+	ld [wPlayerArea], a
 
-	ld de, ChestClosedMetasprite
+	ld b, $82
+	ld c, $01
+	jp HandleMoveRoom
 
-	ld a, %10000000
-	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
-	call SetOBJPalette
+	.move4
+	cp $82
+	jp nz, .move5
 
-	ld a, HIGH(ChestClosedMetasprite)
-	ld [wMetaspriteAddress], a
-	ld a, LOW(ChestClosedMetasprite)
-	ld [wMetaspriteAddress+1], a
-	xor a
-	ld [wOAMOffset], a
-	ld a, 72 + 16
-	ld [wYPosition], a
-	ld a, 56 + 8
-	ld [wXPosition], a
-	call RenderMetasprite
+	ld a, 0
+	ld [wPlayerArea], a
 
-	ld a, 20
-    ld [wVBlankCount], a
-    call WaitForVBlankLoop
+	ld b, $84
+	ld c, $03
+	jp HandleMoveRoom
 
-	ld a, HIGH(ChestOpenMetasprite)
-	ld [wMetaspriteAddress], a
-	ld a, LOW(ChestOpenMetasprite)
-	ld [wMetaspriteAddress+1], a
-	call RenderMetasprite
+	.move5
+	cp $45
+	jp nz, .move6
 
-	ld de, DungeonText.chestKey
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
+	ld a, 1
+	ld [wPlayerArea], a
 
-	ld a, [wDungeonKeys]
-	inc a
-	ld [wDungeonKeys], a
+	ld b, $43
+	ld c, $01
+	jp HandleMoveRoom
 
-	jr .fade
+	.move6
+	cp $43
+	jp nz, .move7
 
-	.alreadyVisited
-	ld a, %10000000
-	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
-	call SetOBJPalette
+	ld a, 0
+	ld [wPlayerArea], a
 
-	ld a, HIGH(ChestOpenMetasprite)
-	ld [wMetaspriteAddress], a
-	ld a, LOW(ChestOpenMetasprite)
-	ld [wMetaspriteAddress+1], a
-	xor a
-	ld [wOAMOffset], a
-	ld a, 72 + 16
-	ld [wYPosition], a
-	ld a, 56 + 8
-	ld [wXPosition], a
-	call RenderMetasprite
+	ld b, $45
+	ld c, $03
+	jp HandleMoveRoom
 
-	ld de, DungeonText.emptyChest
-	ld hl, $99C1
-	call DrawTypewriterText
-	call WaitForAPress
+	.move7
+	cp $4A
+	jp nz, .move8
 
-	.fade
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	call BGPaletteFadeIn
-	call HideMetasprite
+	ld a, 2
+	ld [wPlayerArea], a
 
-	call ComputeTilesToRender
-	call RenderDungeonView
-	halt
-	call ClearBottomUI
+	ld b, $4C
+	ld c, $03
+	jp HandleMoveRoom
 
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
-	call BGPaletteFadeOut
-	ret
+	.move8
+	cp $4C
+	jp nz, .gold1
 
-; Handles room logic to move player to a different position.
-; @param b: wPlayerPosition to go to
-; @param c: wPlayerDirection to go to
-MovePlayer:
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	call BGPaletteFadeIn
+	ld a, 0
+	ld [wPlayerArea], a
 
-	ld a, b
-	ld [wPlayerPosition], a
-	ld a, c
-	ld [wPlayerDirection], a
-	call ComputeTilesToRender
-	call RenderDungeonView
-	halt
-	call ClearBottomUI
+	ld b, $4A
+	ld c, $01
+	jp HandleMoveRoom
 
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
-	call BGPaletteFadeOut
-	ret
+	; check if this is room with gold chest
+	.gold1
+	cp $DE
+	jp nz, .gold2
+
+	ld a, $10
+	ld [wGoldReward], a
+	jp HandleGoldRoom
+
+	.gold2
+	cp $21
+	jp nz, .item1
+
+	ld a, $16
+	ld [wGoldReward], a
+	jp HandleGoldRoom
+
+	; check if this is room with item chest
+	.item1
+	cp $E2
+	jp nz, .item2
+
+	ld a, IHERB
+	ld [wItemType], a
+	ld a, 1
+	ld [wItemAmount], a
+	jp HandleItemRoom
+
+	.item2
+	cp $EC
+	jp nz, .item3
+
+	ld a, IHERB
+	ld [wItemType], a
+	ld a, 1
+	ld [wItemAmount], a
+	jp HandleItemRoom
+
+	.item3
+	cp $AC
+	jp nz, .item4
+
+	ld a, IBOMB
+	ld [wItemType], a
+	ld a, 1
+	ld [wItemAmount], a
+	jp HandleItemRoom
+
+	.item4
+	cp $1E
+	jp nz, .item5
+
+	ld a, IHERB
+	ld [wItemType], a
+	ld a, 2
+	ld [wItemAmount], a
+	jp HandleItemRoom
+
+	.item5
+	ld a, IBOMB
+	ld [wItemType], a
+	ld a, 2
+	ld [wItemAmount], a
+	jp HandleItemRoom

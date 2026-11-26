@@ -23,7 +23,7 @@ Init::
     jr .initUnsavedState
 
     .initGameState
-    ld a, $D1
+    ld a, $D7
     ld [wPlayerPosition], a
 
     ld a, 1
@@ -179,8 +179,7 @@ HandleSolidTileInteract:
 	cp 0
 	jp z, .lockedDoor
 	; if door is unlocked, enter the room
-	call HandleRoom
-	jp Main
+	jp HandleRoom
 
 	.lockedDoor
 	push bc
