@@ -38,6 +38,7 @@ HandleItemRoom::
 	.fade
 	call FadeInRoom
 	call HideMetasprite
+	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
 
@@ -71,6 +72,7 @@ HandleGoldRoom::
 	.fade
 	call FadeInRoom
 	call HideMetasprite
+	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
 
@@ -116,6 +118,7 @@ HandleAmbushRoom::
 	xor a
 	ld [wAmbush], a
 	call FadeInRoom
+	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
 
@@ -150,6 +153,7 @@ HandleMapRoom::
 	.fade
 	call FadeInRoom
 	call HideMetasprite
+	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
 
@@ -180,6 +184,7 @@ HandleKeyRoom::
 	.fade
 	call FadeInRoom
 	call HideMetasprite
+	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
 
@@ -273,4 +278,11 @@ FadeOutRoom::
 	ld hl, Palettes.dungeonA1
 	call BGPaletteFadeOut
 
+	ret
+
+TurnPlayerAround::
+	ld a, [wPlayerDirection]
+	add 2
+	and %00000011
+	ld [wPlayerDirection], a
 	ret
