@@ -9,7 +9,7 @@ def main():
 	# read dungeon map and store chars to write to tilemap file
 	with open("src/states/dungeon_screen/dungeon_state.asm", "rt") as dungeon_src:
 		for line in dungeon_src:
-			if "DungeonMap::" in line:
+			if "DungeonMap::" in line and "wHasDungeonMap" not in line:
 				reading_map = True
 			if reading_map and "db" in line:
 				split_line = line.split("\"")[1]
