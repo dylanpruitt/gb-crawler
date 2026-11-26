@@ -26,7 +26,6 @@ HandleRoom::
 	jr nz, .move2
 
 	ld b, $87
-	ld c, $00
 	jp HandleMoveRoom
 
 	.move2
@@ -34,7 +33,6 @@ HandleRoom::
 	jp nz, .move3
 
 	ld b, $A7
-	ld c, $02
 	jp HandleMoveRoom
 
 	.move3
@@ -45,7 +43,6 @@ HandleRoom::
 	ld [wPlayerArea], a
 
 	ld b, $82
-	ld c, $01
 	jp HandleMoveRoom
 
 	.move4
@@ -56,7 +53,6 @@ HandleRoom::
 	ld [wPlayerArea], a
 
 	ld b, $84
-	ld c, $03
 	jp HandleMoveRoom
 
 	.move5
@@ -67,7 +63,6 @@ HandleRoom::
 	ld [wPlayerArea], a
 
 	ld b, $43
-	ld c, $01
 	jp HandleMoveRoom
 
 	.move6
@@ -78,29 +73,26 @@ HandleRoom::
 	ld [wPlayerArea], a
 
 	ld b, $45
-	ld c, $03
 	jp HandleMoveRoom
 
 	.move7
-	cp $4A
+	cp $49
 	jp nz, .move8
 
 	ld a, 2
 	ld [wPlayerArea], a
 
-	ld b, $4C
-	ld c, $03
+	ld b, $4B
 	jp HandleMoveRoom
 
 	.move8
-	cp $4C
+	cp $4B
 	jp nz, .gold1
 
 	ld a, 0
 	ld [wPlayerArea], a
 
-	ld b, $4A
-	ld c, $01
+	ld b, $49
 	jp HandleMoveRoom
 
 	; check if this is room with gold chest

@@ -70,10 +70,27 @@ HandleGoldRoom::
 	call FadeOutRoom
 	jp Main
 
-; TODO
+; Handles logic to move player to a different position.
+; @param b: position to move to 
 HandleMoveRoom::
-	call MovePlayer
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeIn
+
+	ld a, b
+	ld [wPlayerPosition], a
+	call ComputeTilesToRender
+	call RenderDungeonView
+	halt
+	call ClearBottomUI
+
+	ld a, %10001000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call BGPaletteFadeOut
 	jp Main
+
+; TODO
 HandleBossRoom::
 	jp Main
 
@@ -246,29 +263,6 @@ FadeOutRoom::
 	call BGPaletteFadeIn
 	call HideMetasprite
 
-	call ComputeTilesToRender
-	call RenderDungeonView
-	halt
-	call ClearBottomUI
-
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
-	call BGPaletteFadeOut
-	ret
-
-; Handles room logic to move player to a different position.
-; @param b: wPlayerPosition to go to
-; @param c: wPlayerDirection to go to
-MovePlayer::
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	call BGPaletteFadeIn
-
-	ld a, b
-	ld [wPlayerPosition], a
-	ld a, c
-	ld [wPlayerDirection], a
 	call ComputeTilesToRender
 	call RenderDungeonView
 	halt
