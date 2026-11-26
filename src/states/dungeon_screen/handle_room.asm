@@ -21,6 +21,10 @@ HandleRoom::
 	cp $A1
 	jp z, HandleKeyRoom
 
+	; check if this is shop room
+	cp $77
+	jp z, ShopMenuInit
+
 	; check if this is door to different area
 	cp $A7
 	jr nz, .move2

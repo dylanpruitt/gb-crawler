@@ -102,9 +102,12 @@ CheckB:
 	and a, PAD_B
 	jr z, ShopMenuMain
 HandleStateExit:
-	; TODO add fade out and stuff for when this gets UI stuff gets called from HandleRoom
 	call HideCursor
 	call ClearBottomUI
 	call ClearLeftoverUI
+
+	call FadeInRoom
+	call TurnPlayerAround
+	call FadeOutRoom
 
 	jp Main
