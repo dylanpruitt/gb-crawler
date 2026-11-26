@@ -179,14 +179,8 @@ CheckDown:
 CheckStart:
 	ld a, [wNewKeys]
 	and a, PAD_START
-	jr z, CheckSelect
-	jp Init
-CheckSelect:
-	ld a, [wNewKeys]
-	and a, PAD_SELECT
 	jr z, TitleScreenLoop
-
-	jp InitWinScreen
+	jp Init
 	
 Text:
 	setcharmap main

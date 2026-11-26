@@ -93,6 +93,19 @@ CheckEnemyDied::
 	ld hl, Palettes.monochromeUI
 	call SetOBJPalette
 
+	ld a, [wFightingBoss]
+	cp 1
+	jr nz, .next
+
+	ld de, BattleText.wonAgainstBoss
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	jp InitWinScreen
+
+	.next
 	ld a, 1
 	ld [wRepeatEnabled], a
 

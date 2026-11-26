@@ -104,6 +104,7 @@ BattleText::
 		db "<LINE>"
 		db " battle!"
 		db "<END>"
+	.wonAgainstBoss:: db "you beat the boss!", "<END>"
 	.escape::
 		db "you escape the"
 		db "<LINE>"
