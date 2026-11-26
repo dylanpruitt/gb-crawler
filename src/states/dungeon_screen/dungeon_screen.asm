@@ -35,6 +35,7 @@ Init::
     ld [wShouldRender], a
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
+    ld [wAmbush], a
     ld [wLastPlayerPtr], a
     ld [wHasDungeonMap], a
 
@@ -110,8 +111,15 @@ Up:
 
 	ld a, [wStepsUntilBattle]
 	cp 0
-	jp z, InitBattle
+	jp nz, .next
 
+	; use wPlayerArea to determine what enemy to fight
+	ld a, [wPlayerArea]
+	ld [wEnemyID], a
+
+	jp InitBattle
+
+	.next
 	dec a
 	ld [wStepsUntilBattle], a
 

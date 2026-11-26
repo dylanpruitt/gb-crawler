@@ -23,8 +23,6 @@ InitInventory::
 
 ; Macro for initializing enemy stats.
 MACRO enemy
-	ld [wEnemyID], a
-
 	ld hl, wEnemy.hp
 	ld [hl], \1 ; HP
 	inc hl
@@ -49,23 +47,24 @@ MACRO enemy
 ENDM
 
 ; Initializes enemy state. Uses hl to set wEnemy stats.
-; @param a: enemy ID
+; @param wEnemyID: enemy ID
 InitEnemy::
-; enemy macro params: HP, atk, def, xp, gold, ptr to name, ptr to metasprite
-cp 0
-jr nz, .enemy2
-enemy 2, 1, 0, 1, 1, MonsterText.goblin, GoblinMetasprite
-ret
-.enemy2
-cp 1
-jr nz, .enemy3
-enemy 5, 3, 1, 3, 2, MonsterText.brute, BruteMetasprite
-ret
-.enemy3
-cp 2
-jr nz, .enemy4
-enemy 2, 1, 0, 1, 3, MonsterText.saber, SaberMetasprite
-ret
-.enemy4
-enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
-ret
+	ld a, [wEnemyID]
+	; enemy macro params: HP, atk, def, xp, gold, ptr to name, ptr to metasprite
+	cp 0
+	jr nz, .enemy2
+	enemy 2, 1, 0, 1, 1, MonsterText.goblin, GoblinMetasprite
+	ret
+	.enemy2
+	cp 1
+	jr nz, .enemy3
+	enemy 5, 3, 1, 3, 2, MonsterText.brute, BruteMetasprite
+	ret
+	.enemy3
+	cp 2
+	jr nz, .enemy4
+	enemy 2, 1, 0, 1, 3, MonsterText.saber, SaberMetasprite
+	ret
+	.enemy4
+	enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
+	ret

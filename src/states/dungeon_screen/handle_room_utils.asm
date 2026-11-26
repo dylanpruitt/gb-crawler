@@ -47,7 +47,37 @@ HandleMoveRoom::
 	jp Main
 HandleBossRoom::
 	jp Main
+
+; Handles logic for room where player gets ambushed.
 HandleAmbushRoom::
+	ld a, 2
+	ld [wEnemyID], a
+	ld a, 1
+	ld [wAmbush], a
+
+	call CheckRoomAlreadyVisited
+	cp 1
+	jp z, .alreadyVisited
+
+	call MarkRoomAsVisited
+
+	ld de, DungeonText.ambush
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	jp InitBattle
+
+	.alreadyVisited
+	ld de, DungeonText.emptyRoom
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+
+	.fade::
+	xor a
+	ld [wAmbush], a
+	call FadeOutRoom
 	jp Main
 
 ; Handles logic for room where player finds the dungeon map. 

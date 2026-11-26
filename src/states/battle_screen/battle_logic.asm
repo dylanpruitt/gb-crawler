@@ -107,7 +107,10 @@ CheckEnemyDied::
 	ld a, 10
 	ld [wStepsUntilBattle], a
 	
-	jp Main
+	ld a, [wAmbush]
+	cp 1
+	jp nz, Main
+	jp HandleAmbushRoom.fade
 
 EnemyPhase:
 	ld a, [wEnemyID]

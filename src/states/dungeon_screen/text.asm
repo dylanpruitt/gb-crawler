@@ -35,3 +35,5 @@ DungeonText::
 		db "<LINE>"
 		db "view the map."
 		db "<END>"
+	.emptyRoom:: db "room is empty...", END_STRING_CHAR
+	.ambush:: db "it's an ambush!", END_STRING_CHAR
