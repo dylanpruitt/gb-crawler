@@ -39,6 +39,20 @@ UseItemBattle::
 	.repel
 	cp IREPEL
 	jr nz, .bomb
+
+	ld a, [wFightingBoss]
+	cp 1
+	jr nz, .repelOK
+	; if player is fighting the boss, they can't use repel to flee
+	ld de, ItemText.cantUseRepel
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+	pop hl
+	ret
+
+	.repelOK
 	call useRepelBattle
 	jr .updateItemCount
 

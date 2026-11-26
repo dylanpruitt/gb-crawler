@@ -23,6 +23,11 @@ ItemText::
 		db "<END>"
 	.cantUseBomb::
 		db "can't use bomb!", "<END>"
+	.cantUseRepel::
+		db "can't run from"
+		db "<LINE>"
+		db "this battle!"
+		db "<END>"
 
 TextLookup::
 	.item::
