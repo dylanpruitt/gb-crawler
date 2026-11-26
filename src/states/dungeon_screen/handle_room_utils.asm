@@ -36,6 +36,8 @@ HandleItemRoom::
 	call ChestAlreadyOpen
 
 	.fade
+	call FadeInRoom
+	call HideMetasprite
 	call FadeOutRoom
 	jp Main
 
@@ -67,31 +69,21 @@ HandleGoldRoom::
 	call ChestAlreadyOpen
 
 	.fade
+	call FadeInRoom
+	call HideMetasprite
 	call FadeOutRoom
 	jp Main
 
 ; Handles logic to move player to a different position.
 ; @param b: position to move to 
 HandleMoveRoom::
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	call BGPaletteFadeIn
+	call FadeInRoom
 
 	ld a, b
 	ld [wPlayerPosition], a
-	call ComputeTilesToRender
-	call RenderDungeonView
-	halt
-	call ClearBottomUI
+	
+	call FadeOutRoom
 
-	ld a, %10001000
-	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
-	call BGPaletteFadeOut
-	jp Main
-
-; TODO
-HandleBossRoom::
 	jp Main
 
 ; Handles logic for room where player gets ambushed.
@@ -123,6 +115,7 @@ HandleAmbushRoom::
 	.fade::
 	xor a
 	ld [wAmbush], a
+	call FadeInRoom
 	call FadeOutRoom
 	jp Main
 
@@ -155,6 +148,8 @@ HandleMapRoom::
 	call ChestAlreadyOpen
 
 	.fade
+	call FadeInRoom
+	call HideMetasprite
 	call FadeOutRoom
 	jp Main
 
@@ -183,6 +178,8 @@ HandleKeyRoom::
 	call ChestAlreadyOpen
 
 	.fade
+	call FadeInRoom
+	call HideMetasprite
 	call FadeOutRoom
 	jp Main
 
@@ -257,13 +254,16 @@ ChestAlreadyOpen::
 
 	ret
 
-FadeOutRoom::
+FadeInRoom::
 	ld a, %10001000
 	ld [wBGPIToSet], a
 	call BGPaletteFadeIn
-	call HideMetasprite
 
+	ret
+
+FadeOutRoom::
 	call ComputeTilesToRender
+	halt
 	call RenderDungeonView
 	halt
 	call ClearBottomUI
@@ -272,4 +272,5 @@ FadeOutRoom::
 	ld [wBGPIToSet], a
 	ld hl, Palettes.dungeonA1
 	call BGPaletteFadeOut
+
 	ret
