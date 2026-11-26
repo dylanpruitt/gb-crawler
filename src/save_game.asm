@@ -4,9 +4,10 @@ SECTION "Save Variables", SRAM
 
 wCheckSum1:: db ; should be F3 if initialized
 wCheckSum2:: db ; should be C8 if initialized
-wCheckSum3:: db ; should be D2 if initialized
+wCheckSum3:: db ; should be D3 if initialized
 wSPlayerPosition:: db
 wSPlayerDirection:: db
+wSPlayerArea:: db
 wSStepsUntilBattle:: db
 wSDungeonKeys:: db
 wSHasDungeonMap:: db
@@ -30,13 +31,15 @@ SetSaveData::
 	ld [wCheckSum1], a
 	ld a, $C8
 	ld [wCheckSum2], a
-	ld a, $D2
+	ld a, $D3
 	ld [wCheckSum3], a
 
     ld a, [wPlayerPosition] ; save dungeon-related state
     ld [wSPlayerPosition], a
     ld a, [wPlayerDirection]
     ld [wSPlayerDirection], a
+    ld a, [wPlayerArea]
+    ld [wSPlayerArea], a
     ld a, [wStepsUntilBattle]
     ld [wSStepsUntilBattle], a
     ld a, [wDungeonKeys]
@@ -89,6 +92,8 @@ LoadSaveData::
     ld [wPlayerPosition], a
     ld a, [wSPlayerDirection]
     ld [wPlayerDirection], a
+    ld a, [wSPlayerArea]
+    ld [wPlayerArea], a
     ld a, [wSStepsUntilBattle]
     ld [wStepsUntilBattle], a
     ld a, [wSDungeonKeys]
@@ -145,7 +150,7 @@ CheckSaveData::
 	cp $C8
 	jr nz, .ret
 	ld a, [wCheckSum3]
-	cp $D2
+	cp $D3
 	jr nz, .ret
 
 	inc b
