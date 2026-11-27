@@ -7,3 +7,4 @@ Palettes::
     .dungeonA3:: db $FF, $3E, $B4, $1D, $8D, $04, $00, $00
     .enemyGoblin:: db $F4, $53, $8A, $2A, $40, $01, $00, $00
     .allBlack:: db $00, $00, $00, $00, $00, $00, $00, $00
+    .minimapYellow:: db $B5, $02, $9C, $03, $B5, $02, $00, $00

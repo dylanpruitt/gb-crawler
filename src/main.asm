@@ -115,9 +115,34 @@ EntryPoint::
 	ld hl, Palettes.monochromeUI
 	call SetBGPalette
 
+	ld a, %10010000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA1
+	call SetBGPalette
+
+	ld a, %10011000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA2
+	call SetBGPalette
+
+	ld a, %10100000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.dungeonA3
+	call SetBGPalette
+
+	ld a, %10101000
+	ld [wBGPIToSet], a
+	ld hl, Palettes.minimapYellow
+	call SetBGPalette
+
 	ld a, %10000000
 	ld [wOBPIToSet], a
 	ld hl, Palettes.dungeonA1
+	call SetOBJPalette
+
+	ld a, %10111000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.minimapYellow
 	call SetOBJPalette
 
 	ld a, 1
@@ -126,6 +151,11 @@ EntryPoint::
 	ld de, TilemapAttr
     ld hl, $9800
     ld bc, TilemapAttrEnd - TilemapAttr
+    call MemCopy
+
+    ld de, MapScreenTilemapAttr
+    ld hl, $9C00
+    ld bc, MapScreenTilemapAttrEnd - MapScreenTilemapAttr
     call MemCopy
 
 	ld a, 0
