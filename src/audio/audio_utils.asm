@@ -12,6 +12,9 @@ InitAudioEngine::
 StopPlayingAudio::
     xor a
     ld [wPlayingAudio], a
+    ld a, $00
+    ldh [rAUD1ENV], a
+    ldh [rAUD2ENV], a
     ret
 
 ; Starts playing a song at address stored in de. Uses hl.

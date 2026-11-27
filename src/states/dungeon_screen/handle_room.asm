@@ -24,9 +24,14 @@ HandleRoom::
 
 	; check if this is shop room
 	cp $77
-	jp z, ShopMenuInit
+	jp nz, .move1
+
+	ld de, SongShop
+	call PlaySong
+	jp ShopMenuInit
 
 	; check if this is door to different area
+	.move1
 	cp $A7
 	jr nz, .move2
 

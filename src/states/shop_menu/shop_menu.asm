@@ -110,4 +110,6 @@ HandleStateExit:
 	call TurnPlayerAround
 	call FadeOutRoom
 
+	call StopPlayingAudio
+
 	jp Main
