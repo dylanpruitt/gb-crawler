@@ -47,6 +47,11 @@ EntryPoint::
     ld bc, ChestTilesEnd - ChestTiles
     call MemCopy
 
+    ld de, PlayerIcon
+    ld hl, $87C0
+    ld bc, PlayerIconEnd - PlayerIcon
+    call MemCopy
+
     ld de, Tiles
     ld hl, $9000
     ld bc, TilesEnd - Tiles
