@@ -77,6 +77,10 @@ Init::
 	halt
     call RenderDungeonView
 
+; other states going back to main like battle should go here so dungeon BGM is played again
+JpMain::
+    ld de, SongDungeon
+    call PlaySong
 Main::
 	ld a, [wShouldRender]
     or a

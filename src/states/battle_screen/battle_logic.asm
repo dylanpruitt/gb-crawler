@@ -122,7 +122,7 @@ CheckEnemyDied::
 	
 	ld a, [wAmbush]
 	cp 1
-	jp nz, Main
+	jp nz, JpMain
 	jp HandleAmbushRoom.fade
 
 EnemyPhase:
@@ -274,4 +274,4 @@ EscapeBattle::
 	ld a, 10
 	ld [wStepsUntilBattle], a
 	
-	jp Main
+	jp JpMain

@@ -112,4 +112,4 @@ HandleStateExit:
 
 	call StopPlayingAudio
 
-	jp Main
+	jp JpMain
