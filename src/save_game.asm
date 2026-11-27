@@ -4,13 +4,15 @@ SECTION "Save Variables", SRAM
 
 wCheckSum1:: db ; should be F3 if initialized
 wCheckSum2:: db ; should be C8 if initialized
-wCheckSum3:: db ; should be D3 if initialized
+wCheckSum3:: db ; should be D4 if initialized
 wSPlayerPosition:: db
 wSPlayerDirection:: db
 wSPlayerArea:: db
 wSStepsUntilBattle:: db
 wSDungeonKeys:: db
 wSHasDungeonMap:: db
+wSUnlockedTiles:: ds 4
+wSEnteredRooms:: ds 10
 wSPlayerHP:: db
 wSPlayerMaxHP:: db
 wSPlayerAtk:: db
@@ -31,7 +33,7 @@ SetSaveData::
 	ld [wCheckSum1], a
 	ld a, $C8
 	ld [wCheckSum2], a
-	ld a, $D3
+	ld a, $D4
 	ld [wCheckSum3], a
 
     ld a, [wPlayerPosition] ; save dungeon-related state
@@ -46,6 +48,22 @@ SetSaveData::
     ld [wSDungeonKeys], a
     ld a, [wHasDungeonMap]
     ld [wSHasDungeonMap], a
+
+    ld de, wUnlockedTiles
+    ld hl, wSUnlockedTiles
+    REPT 4
+        ld a, [de]
+        ld [hli], a
+        inc de
+    ENDR
+
+    ld de, wEnteredRooms
+    ld hl, wSEnteredRooms
+    REPT 10
+        ld a, [de]
+        ld [hli], a
+        inc de
+    ENDR
 
     ld a, [wPlayer.hp] ; save player stats
     ld [wSPlayerHP], a
@@ -101,6 +119,22 @@ LoadSaveData::
     ld a, [wSHasDungeonMap]
     ld [wHasDungeonMap], a
 
+    ld de, wSUnlockedTiles
+    ld hl, wUnlockedTiles
+    REPT 4
+        ld a, [de]
+        ld [hli], a
+        inc de
+    ENDR
+
+    ld de, wSEnteredRooms
+    ld hl, wEnteredRooms
+    REPT 10
+        ld a, [de]
+        ld [hli], a
+        inc de
+    ENDR
+
     ld a, [wSPlayerHP] ; load player stats
     ld [wPlayer.hp], a
     ld a, [wSPlayerMaxHP]
@@ -150,7 +184,7 @@ CheckSaveData::
 	cp $C8
 	jr nz, .ret
 	ld a, [wCheckSum3]
-	cp $D3
+	cp $D4
 	jr nz, .ret
 
 	inc b
