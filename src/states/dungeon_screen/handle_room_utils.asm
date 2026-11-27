@@ -1,5 +1,6 @@
 SECTION "Handle Room State", WRAM0
 wGoldReward:: db
+wRoomPosition:: db ; position player is at to interact with room
 
 SECTION "Handle Room Utils", ROM0
 
@@ -188,17 +189,44 @@ HandleKeyRoom::
 	call FadeOutRoom
 	jp Main
 
+; @param wRoomPosition: room position
 ; @return a: 1 if room was visited, 0 otherwise
 CheckRoomAlreadyVisited::
-	; TODO temp stub while I iron out rest of the stuff
-	ld a, [wEnteredRooms]
+	ld a, [wRoomPosition]
+	ld b, a
+	ld hl, wEnteredRooms
+
+	REPT 10
+		ld a, [hli]
+		cp b
+		jr z, .found
+	ENDR
+	; if not found, return a=0
+	xor a
+	ret
+	.found
+	ld a, 1
 	ret
 
-MarkRoomAsVisited:
-	; TODO temp stub while I iron out rest of the stuff
-	ld a, 1
-	ld [wEnteredRooms], a
+; Mark a room as visited (so players can't get the same chest twice).
+; @param wRoomPosition: room position
+MarkRoomAsVisited::
+	ld a, [wRoomPosition]
+	ld b, a
+	ld hl, wEnteredRooms
+
+	.next
+	ld a, [hl]
+	cp 0
+	jr nz, .skip
+
+	ld a, b
+	ld [hl], a
 	ret
+
+	.skip
+	inc hl
+	jr .next
 
 DrawChestOpenAnimation::
 	ld de, ChestClosedMetasprite

@@ -4,6 +4,7 @@ SECTION "Room Logic", ROM0
 
 HandleRoom::
 	ld a, [wPlayerPosition]
+	ld [wRoomPosition], a
 
 	; check if this is boss room
 	cp $28
