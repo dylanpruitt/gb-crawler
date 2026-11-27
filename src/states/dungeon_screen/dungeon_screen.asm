@@ -40,10 +40,8 @@ Init::
     ld [wHasDungeonMap], a
     ld [wFightingBoss], a
 
-    ld hl, wUnlockedTiles
-    ld [hli], a
-    ld [hli], a
-    ld [hli], a
+    call InitEnteredRooms
+    call InitUnlockedTiles
 
     inc a
     ld [wPlayer.level], a

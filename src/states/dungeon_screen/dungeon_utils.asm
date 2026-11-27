@@ -7,7 +7,7 @@ SECTION "Dungeon Utils", ROM0
 CheckKeyDoorUnlocked::
 	ld hl, wUnlockedTiles
 	ld c, 0
-	REPT 3
+	REPT 4
 		ld a, [hli]
 		cp b
 		jr z, .found
@@ -114,5 +114,31 @@ DrawStatusUI::
 	ld de, BattleText.gold
 	ld hl, $9A01
 	call DrawText
+
+	ret
+
+InitEnteredRooms::
+	ld hl, wEnteredRooms
+	xor a
+	ld c, 10
+
+	.loop
+	ld [hli], a
+	dec c
+	cp c
+	jr nz, .loop
+
+	ret
+
+InitUnlockedTiles::
+	ld hl, wUnlockedTiles
+	xor a
+	ld c, 4
+
+	.loop
+	ld [hli], a
+	dec c
+	cp c
+	jr nz, .loop
 
 	ret
