@@ -231,12 +231,16 @@ EndCH2Section:
     ld [wChannel2Pointer+1], a
     jp HandleTick.ch2NextNote
 HandleCH1Rest:
-    ld a, $00
+    ld a, $08
     ldh [rAUD1ENV], a
+    ld a, $8F
+    ldh [rAUD1HIGH], a
 
     jp HandleTick.updateCh1Ticks
 HandleCH2Rest:
-    ld a, $00
+    ld a, $08
     ldh [rAUD2ENV], a
+    ld a, $8F
+    ldh [rAUD2HIGH], a
 
     jp HandleTick.updateCh2Ticks
