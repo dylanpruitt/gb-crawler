@@ -36,9 +36,10 @@ Init::
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
     ld [wAmbush], a
-    ld [wLastPlayerPtr], a
-    ld [wHasDungeonMap], a
     ld [wFightingBoss], a
+
+    ld a, 1
+    ld [wHasDungeonMap], a
 
     call InitEnteredRooms
     call InitUnlockedTiles
@@ -206,7 +207,8 @@ HandleSolidTileInteract:
 	ld a, [wDungeonKeys]
 	cp 0
 	jr z, .noKeys
-	dec a
+	sub 1
+	daa
 	ld [wDungeonKeys], a
 
 	call UnlockDoor

@@ -66,7 +66,8 @@ UseItemBattle::
 	pop hl
 	inc hl
 	ld a, [hl]
-	dec a
+	sub 1
+	daa
 
 	ld [hld], a
 	cp 0
@@ -139,7 +140,8 @@ UseItemDungeon::
 	pop hl
 	inc hl
 	ld a, [hl]
-	dec a
+	sub 1
+	daa
 
 	ld [hld], a
 	cp 0
