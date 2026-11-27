@@ -2,6 +2,7 @@ make:
 	# update map screen tilemap so I don't have to manually do that every time dungeon tilemap changes
 	python scripts/update_map_screen_tilemap.py
 	rgbgfx -o assets/tileset.2bpp assets/crawler_tileset.png
+	rgbgfx -o assets/player_icon.2bpp assets/player_icon.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
 	rgbgfx -o assets/saber.2bpp assets/saber.png
