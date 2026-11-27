@@ -156,7 +156,7 @@ UseItemDungeon::
 useHerb:
 	ld a, [wPlayer.maxHP]
 	ld c, a
-	ld b, 15
+	ld b, $15
 	ld a, [wPlayer.hp]
 	call HighBoundAdd
 	ld [wPlayer.hp], a
@@ -171,7 +171,7 @@ useHerb:
 ; Deal 6 damage to an enemy.
 useBomb:
 	ld a, [wEnemy.hp]
-	ld b, 6
+	ld b, $06
 	call LowBoundSub
 	ld [wEnemy.hp], a
 	ld a, b
