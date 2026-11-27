@@ -18,7 +18,7 @@ def main():
 					if ch == "#":
 						hex_chars_to_write += "$53, "
 					if ch == " ":
-						hex_chars_to_write += "$00, "
+						hex_chars_to_write += "$0C, "
 					if ch == "K":
 						hex_chars_to_write += "$50, "
 					if ch == "!":
