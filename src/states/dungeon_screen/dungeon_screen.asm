@@ -32,14 +32,12 @@ Init::
     xor a
     ld [wPlayerArea], a
     ld [wDungeonKeys], a
+    ld [wHasDungeonMap], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
     ld [wPlayer.xp], a
     ld [wAmbush], a
     ld [wFightingBoss], a
-
-    ld a, 1
-    ld [wHasDungeonMap], a
 
     call InitEnteredRooms
     call InitUnlockedTiles

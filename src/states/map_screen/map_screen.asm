@@ -10,6 +10,8 @@ HandleMinimap::
 	ld [rWX], a
 
 	call DrawPlayerIcon
+	call UpdateUnlockedTiles
+	call UpdateVisitedTiles
 
 	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_ON | LCDC_WIN_9C00
     ld [rLCDC], a

@@ -138,7 +138,7 @@ HandleRoom::
 	jp HandleItemRoom
 
 	.item3
-	cp $AC
+	cp $1E
 	jp nz, .item4
 
 	ld a, IBOMB
@@ -148,7 +148,7 @@ HandleRoom::
 	jp HandleItemRoom
 
 	.item4
-	cp $1E
+	cp $AE
 	jp nz, .item5
 
 	ld a, IHERB
