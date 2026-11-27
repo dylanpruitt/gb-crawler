@@ -230,6 +230,7 @@ PromotePlayer:
 	add $03
 	daa
 	ld [wPlayer.hp], a
+	ld [wPlayer.maxHP], a
 	ld a, [wPlayer.atk]
 	inc a
 	ld [wPlayer.atk], a
