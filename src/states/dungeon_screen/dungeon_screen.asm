@@ -250,9 +250,9 @@ HandleSolidTileInteract:
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
 
+	call GetAreaPalette
 	ld a, %10001000
 	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
 	call BGPaletteFadeOut
 
 	call HandleRoom
