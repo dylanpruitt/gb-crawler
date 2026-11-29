@@ -5,20 +5,16 @@ XPToNext:: db $00, $03, $11, $30, $60
 
 InitInventory::
 	ld hl, wInventory
-	ld a, IHERB ; add 1 herb
+	ld a, IHERB ; add 2 herbs
 	ld [hli], a
-	ld a, $04
-	ld [hli], a
-	ld a, IREPEL ; add 1 repel
-	ld [hli], a
-	ld a, $01
+	ld a, $02
 	ld [hli], a
 	ld a, INONE ; no item in this space
 	ld [hli], a
 	ld [hli], a
-	ld a, IBOMB ; add 1 bomb
 	ld [hli], a
-	ld a, $01
+	ld [hli], a
+	ld [hli], a
 	ld [hli], a
 
 	ret
