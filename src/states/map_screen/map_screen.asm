@@ -16,7 +16,15 @@ HandleMinimap::
 	ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_ON | LCDC_WIN_9C00
     ld [rLCDC], a
 
-    call WaitForAPress
+    ; wait until player presses A or B, then close window
+    .loop
+    halt
+    call UpdateKeys
+
+    ld a, [wNewKeys]
+    and a, PAD_A | PAD_B
+    jr z, .loop
+
     ld a, 5
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
