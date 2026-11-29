@@ -60,15 +60,15 @@ InitEnemy::
 	.enemy2
 	cp 1
 	jr nz, .enemy3
-	enemy 5, 3, 1, 3, 2, MonsterText.brute, BruteMetasprite
+	enemy 4, 2, 1, 3, 2, MonsterText.brute, BruteMetasprite
 	ret
 	.enemy3
 	cp 2
 	jr nz, .enemy4
-	enemy 2, 1, 0, 1, 3, MonsterText.saber, SaberMetasprite
+	enemy 4, 3, 0, 4, 5, MonsterText.saber, SaberMetasprite
 	ret
 	.enemy4
-	enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
+	enemy 22, 4, 0, 10, 10, MonsterText.rex, RexMetasprite
 	ret
 
 ; Initializes palette based on wEnemyID.
