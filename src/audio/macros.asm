@@ -10,7 +10,7 @@ ENDM
 ; shortcut to write rest data to ROM
 ; @param 1: length in 16th notes (16th note=1, 8th note=2, quarter note=4, etc.)
 MACRO rest
-    db REST, \1
+	db REST, \1
 ENDM
 
 ; @param 1: length
@@ -34,7 +34,7 @@ ENDM
 ; @param 1: address of pointer to load to HL (1st byte is high/h, 2nd byte is low/l)
 MACRO load_ptr_to_hl
 	ld a, [\1]
-    ld h, a
-    ld a, [\1+1]
-    ld l, a
+	ld h, a
+	ld a, [\1+1]
+	ld l, a
 ENDM
