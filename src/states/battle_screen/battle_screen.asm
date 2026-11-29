@@ -48,13 +48,7 @@ InitBattle::
 	
 	call RenderMetasprite
 
-	ld a, %10000000
-	ld [wOBPIToSet], a
-	ld hl, Palettes.allBlack
-	call SetOBJPalette
-
-	ld hl, Palettes.enemyGoblin
-	call SetOBJPalette
+	call SetEnemyPalette
 
 	call ClearBottomUI
 	ld de, BattleText.intro

@@ -21,6 +21,8 @@ InitInventory::
 	ld a, $01
 	ld [hli], a
 
+	ret
+
 ; Macro for initializing enemy stats.
 MACRO enemy
 	ld hl, wEnemy.hp
@@ -67,4 +69,33 @@ InitEnemy::
 	ret
 	.enemy4
 	enemy 2, 1, 0, 10, 10, MonsterText.rex, RexMetasprite
+	ret
+
+; Initializes palette based on wEnemyID.
+; @param wEnemyID: enemy ID
+SetEnemyPalette::
+	ld a, [wEnemyID]
+
+	cp 0
+	jr nz, .enemy2
+	ld hl, Palettes.enemyGoblin
+	jr .setPalette
+	.enemy2
+	cp 1
+	jr nz, .enemy3
+	ld hl, Palettes.enemyBrute
+	jr .setPalette
+	.enemy3
+	cp 2
+	jr nz, .enemy4
+	ld hl, Palettes.enemySaber
+	jr .setPalette
+	.enemy4
+	ld hl, Palettes.enemyRex
+
+	.setPalette
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	call SetOBJPalette
+
 	ret
