@@ -104,7 +104,7 @@ InitCommandPhase:: ; TODO update with better name - this is actually just settin
 	call DrawText
 
 	xor a
-	ld [wDefending], a
+	ld [wPlayerDefending], a
 	ld [wFleeing], a
 	; init cursor
 	ld [wCursor], a

@@ -8,6 +8,15 @@ PlayerAttack::
 
 	ld a, [wPlayer.atk]
 	ld b, a
+	ld a, [wEnemyDefending]
+	cp 1
+	jr nz, .attack
+	; if enemy is defending, halve attack damage and reset wEnemyDefending
+	srl b
+	xor a
+	ld [wEnemyDefending], a
+
+	.attack
 	ld a, [wEnemy.hp]
 	call LowBoundSub ; subtract player attack from enemy HP
 	ld [wEnemy.hp], a
@@ -27,7 +36,7 @@ PlayerDefend::
 	call HideCursor
 
 	ld a, 1
-	ld [wDefending], a
+	ld [wPlayerDefending], a
 
 	ld de, BattleText.defending
 	ld hl, $99C1
@@ -134,7 +143,7 @@ EnemyPhase:
 
 	.isBrute
 	cp 1
-	jp nz, EnemyAttack
+	jr nz, .isSaber
 		; brute AI follows a 2-turn pattern:
 		; 1: charge up
 		; 2: charge attack
@@ -150,6 +159,26 @@ EnemyPhase:
 		ld [wAIState], a
 		jp EnemyChargeAttack
 
+	.isSaber
+	cp 2
+	jr nz, EnemyAttack
+		; saber AI follows a 2-turn pattern:
+		; 1: attack
+		; 2: defend
+		ld a, [wAIState]
+		cp 0
+		jr nz, .defend
+		inc a
+		ld [wAIState], a
+		jp EnemyAttack
+
+		.defend
+		xor a
+		ld [wAIState], a
+		jp EnemyDefend
+
+	; TODO rex AI
+
 
 EnemyAttack:
 	ld de, BattleText.enemyAttacks
@@ -161,7 +190,7 @@ EnemyAttack:
 	; enemy attacks
 	ld a, [wEnemy.atk]
 	ld b, a
-	ld a, [wDefending]
+	ld a, [wPlayerDefending]
 	cp 1
 	jr nz, .attack
 	srl b
@@ -199,12 +228,24 @@ EnemyChargeAttack:
 	ld a, [wEnemy.atk]
 	add $04
 	ld b, a
-	ld a, [wDefending]
+	ld a, [wPlayerDefending]
 	cp 1
 	jr nz, EnemyAttack.attack
 	srl b
 
 	jr EnemyAttack.attack
+
+EnemyDefend:
+	ld a, 1
+	ld [wEnemyDefending], a
+
+	ld de, BattleText.enemyDefend
+	ld hl, $99C1
+	call DrawTypewriterText
+	call WaitForAPress
+	call ClearBottomUI
+
+	jp InitCommandPhase
 
 CheckPlayerDied:
 	ld a, [wPlayer.hp]

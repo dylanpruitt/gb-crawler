@@ -93,6 +93,11 @@ BattleText::
 		db "<LINE>"
 		db "a strong attack!"
 		db "<END>"
+	.enemyDefend::
+		db "<STRPTR>"
+		dw wMonsterPtr
+		db " defends!"
+		db "<END>"
 	.playerDamage::
 		db "you took <NUM>"
 		dw wDamage

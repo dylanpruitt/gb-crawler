@@ -18,7 +18,8 @@ wPlayer::
 	.level:: db
 
 wDamage:: db
-wDefending:: db
+wPlayerDefending:: db
+wEnemyDefending:: db
 wFleeing:: db
 
 wInventory:: ds 8 ; can hold 4 different items - byte 1 is item index, byte 2 is item count
