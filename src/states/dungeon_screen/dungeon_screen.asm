@@ -54,13 +54,13 @@ Init::
 	ld [wPlayer.hp], a
 	ld [wPlayer.maxHP], a
 
-	call InitInventory
-
-	.initUnsavedState
 	ld a, 3
     ld [wTextSpeed], a
 
-    xor a
+	call InitInventory
+
+	.initUnsavedState
+	xor a
     ld [wShouldRender], a
 
     inc a

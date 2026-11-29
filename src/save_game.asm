@@ -21,6 +21,7 @@ wSPlayerXP:: db
 wSPlayerGold:: db
 wSPlayerLevel:: db
 wSInventory:: ds 8
+wSTextSpeed:: db
 
 SECTION "Save Logic", ROM0
 
@@ -97,6 +98,9 @@ SetSaveData::
     ld a, [wInventory+7]
     ld [wSInventory+7], a
 
+    ld a, [wTextSpeed]
+    ld [wSTextSpeed], a
+
     ld a, RAMG_SRAM_DISABLE
     ld [rRAMG], a
     ret
@@ -166,6 +170,9 @@ LoadSaveData::
     ld [wInventory+6], a
     ld a, [wSInventory+7]
     ld [wInventory+7], a
+
+    ld a, [wSTextSpeed]
+    ld [wTextSpeed], a
 
     ld a, RAMG_SRAM_DISABLE
     ld [rRAMG], a
