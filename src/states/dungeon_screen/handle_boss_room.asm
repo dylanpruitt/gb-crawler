@@ -74,6 +74,7 @@ CheckA:
 	ld [wEnemyID], a
 	ld a, 1
 	ld [wFightingBoss], a
+	call HideCursor
 	jp InitBattle
 
 CheckB:
