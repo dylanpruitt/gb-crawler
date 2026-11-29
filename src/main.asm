@@ -205,15 +205,15 @@ CheckDown:
 	ld a, [wCursor] ; update cursor position
 	xor b           ; only if wCursor = 0 / wSaveExists = 1
 	cp 1
-	jr nz, CheckStart
+	jr nz, CheckStartingGame
 
 	ld b, 1
 	call LogicalCursorAdd
 	ld b, 8
 	call PhysicalCursorAddY
-CheckStart:
+CheckStartingGame:
 	ld a, [wNewKeys]
-	and a, PAD_START
+	and a, PAD_START + PAD_A
 	jr z, TitleScreenLoop
 	jp Init
 	
