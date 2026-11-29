@@ -35,6 +35,7 @@ Init::
     ld [wHasDungeonMap], a
     ld [wShouldRender], a
     ld [wRepeatCtr], a
+    ld [wPlayer.gold], a
     ld [wPlayer.xp], a
     ld [wAmbush], a
     ld [wFightingBoss], a
@@ -49,11 +50,8 @@ Init::
     inc a
     ld [wPlayerDirection], a
 
-    ld a, $60
+    ld a, $08
 	ld [wPlayer.hp], a
-	ld [wPlayer.gold], a
-	add $20
-	daa
 	ld [wPlayer.maxHP], a
 
 	call InitInventory
