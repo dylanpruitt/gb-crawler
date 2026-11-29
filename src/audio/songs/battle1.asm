@@ -3,12 +3,12 @@ INCLUDE "src/audio/macros.asm"
 SECTION "Song Battle 1", ROM0
 
 SongBattle1::
-    db TEMPO_180
+    db TEMPO_225
     dw Channel1
     dw Channel2
 
 Channel1:
-    set_instrument TestInstrument
+    set_instrument Treble
     play_section .section1
     play_section .section1
     play_section .section1
@@ -24,7 +24,6 @@ Channel1:
     note G5, 6
     note A5, 6
     note Bb5, 8
-
     note G5, 4
     note A5, 4
     note Bb5, 4
@@ -70,7 +69,7 @@ Channel1:
     db SECTION_END
 
 Channel2:
-    set_instrument TestInstrument
+    set_instrument Bass
     play_section .section1
     play_section .section2
     play_section .section1
@@ -174,6 +173,5 @@ Channel2:
     note F#3, 2
     db SECTION_END
 
-TestInstrument: instrument $40, $F1
-TestInstrument2: instrument $40, $F0
-Staccato: instrument $80, $F4
+Treble: instrument $40, $B6
+Bass: instrument $00, $A4

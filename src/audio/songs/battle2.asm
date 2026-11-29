@@ -3,12 +3,12 @@ INCLUDE "src/audio/macros.asm"
 SECTION "Boss Theme", ROM0
 
 SongBattle2::
-	db TEMPO_150
-	dw BossCh1
-	dw BossCh2
+    db TEMPO_150
+    dw BossCh1
+    dw BossCh2
 
 BossCh1::
-    set_instrument TestInstrument
+    set_instrument Treble
     play_section .section1
     play_section .section1
     play_section .section2
@@ -35,7 +35,7 @@ BossCh1::
     db SECTION_END
 
 BossCh2::
-	set_instrument Staccato
+    set_instrument Bass
     play_section .section1
     play_section .section1
     play_section .section2
@@ -78,6 +78,5 @@ BossCh2::
     note A3, 4
     db SECTION_END
 
-TestInstrument: instrument $80, $80
-TestInstrument2: instrument $40, $80
-Staccato: instrument $80, $94
+Treble: instrument $80, $A7
+Bass: instrument $40, $83
