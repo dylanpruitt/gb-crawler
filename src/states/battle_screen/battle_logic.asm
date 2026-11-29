@@ -161,7 +161,7 @@ EnemyPhase:
 
 	.isSaber
 	cp 2
-	jr nz, EnemyAttack
+	jr nz, .isRex
 		; saber AI follows a 2-turn pattern:
 		; 1: attack
 		; 2: defend
@@ -177,7 +177,51 @@ EnemyPhase:
 		ld [wAIState], a
 		jp EnemyDefend
 
-	; TODO rex AI
+	.isRex
+		; rex AI is a bit more random, attack can go into anything
+		; but other than that each move has a specific one after it
+		; 0: attack -> 1 or 3
+		; 1: charge up -> 2
+		; 2: charge attack -> 0
+		; 3: defend -> 0
+		ld a, [wAIState]
+		cp 0
+		jr nz, .rex1
+
+		ld b, a
+		; not truly random, but adds some variation to what comes after attack
+		ld a, [wEnemy.hp]
+		inc a
+		add b
+		and %00000011
+		cp 2
+		jr nz, .rexValidMove
+		xor a
+
+		.rexValidMove
+		ld [wAIState], a
+		jp EnemyAttack
+
+		.rex1
+		cp 1
+		jr nz, .rex2
+
+		inc a
+		ld [wAIState], a
+		jp EnemyCharging
+
+		.rex2
+		cp 2
+		jr nz, .rex3
+
+		xor a
+		ld [wAIState], a
+		jp EnemyChargeAttack
+
+		.rex3
+		xor a
+		ld [wAIState], a
+		jp EnemyDefend
 
 
 EnemyAttack:
