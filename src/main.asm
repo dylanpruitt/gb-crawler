@@ -99,12 +99,12 @@ InitializeTilemaps:
 InitializePalettes:
 	ld a, %10000000
 	ld [wBGPIToSet], a
-	ld hl, Palettes.dungeonA1
+	ld hl, Palettes.UI
 	call SetBGPalette
 
 	ld a, %10001000
 	ld [wBGPIToSet], a
-	ld hl, Palettes.monochromeUI
+	ld hl, Palettes.dungeonA1
 	call SetBGPalette
 
 	ld a, %10010000

@@ -1,7 +1,7 @@
 SECTION "Palette Data", ROM0
 
 Palettes::
-    .monochromeUI:: db $FF, $7F, $94, $52, $4A, $29, $00, $00
+    .UI:: db $7F, $3F, $DF, $32, $4C, $09, $00, $00
     .dungeonA1:: db $F7, $3F, $8D, $1E, $A1, $11, $00, $00
     .dungeonA2:: db $EF, $7E, $A7, $51, $81, $34, $00, $00
     .dungeonA3:: db $FF, $3E, $B4, $1D, $8D, $04, $00, $00

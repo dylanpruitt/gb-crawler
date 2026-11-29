@@ -233,7 +233,7 @@ DrawChestOpenAnimation::
 
 	ld a, %10000000
 	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
+	ld hl, Palettes.UI
 	halt
 	call SetOBJPalette
 
@@ -264,7 +264,7 @@ DrawChestOpenAnimation::
 ChestAlreadyOpen::
 	ld a, %10000000
 	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
+	ld hl, Palettes.UI
 	halt
 	call SetOBJPalette
 

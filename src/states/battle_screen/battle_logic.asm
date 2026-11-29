@@ -90,7 +90,7 @@ CheckEnemyDied::
 
 	ld a, %10000000
 	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
+	ld hl, Palettes.UI
 	call SetOBJPalette
 
 	ld a, [wFightingBoss]
@@ -266,7 +266,7 @@ EscapeBattle::
 
 	ld a, %10000000
 	ld [wOBPIToSet], a
-	ld hl, Palettes.monochromeUI
+	ld hl, Palettes.UI
 	call SetOBJPalette
 
 	ld a, 1
