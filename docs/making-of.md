@@ -24,13 +24,15 @@ I asked how to optimize the below function (`ClearBackgroundOld`) in the gbdev d
 > [!NOTE]
 > `ClearBackground` no longer exists in the code, and was replaced by `ClearBuffer`, which does the same thing but renders to a buffer instead of directly to VRAM. More on that in a bit.
 
+Old version:  
 ![old ClearBackground function](clear_background_old.png)
+New version:  
 ![new ClearBackground function](clear_background_new.png)
 
 `ClearBackgroundNew` uses a couple of tricks to optimize the function. In the inner loop of `ClearBackgroundOld`, I check if the function's reached the end of a row every time a tile is updated:
 ```avrasm
     cp 12               ; 2c/2b
-	jr nz, .col         ; 3c/2b taken (2c untaken)
+    jr nz, .col         ; 3c/2b taken (2c untaken)
 ```
 This code block costs 5 cycles to run once. That means by being run 156 times (the amount of tiles that are updated), it adds a whopping **780** cycles to the function's runtime.
 
@@ -40,8 +42,8 @@ It is possible to use nested `REPT` statements to remove the need to track/check
 
 This code block from `ClearBackgroundOld` can be rewritten better:
 ```avrasm
-	ld [hl], $0A        ; 3c/2b
-	inc hl              ; 2c/1b
+    ld [hl], $0A        ; 3c/2b
+    inc hl              ; 2c/1b
 ```
 
 There is a `ld [hli], a` command than loads a value to `hl` and then increments `hl`. Using that shaves off 3 cycles for each tile rendered, which is another **468** cycles saved.
@@ -51,12 +53,12 @@ Loading numbers to registers is always more expensive than loading one register 
 `add hl, de` uses the same idea; there isn't a single CPU instruction to add an 8-bit number to a 16-bit register so `ClearBackgroundOld` takes 7 cycles to add an offset to hl:
 ```avrasm
     ; add $14 to hl to set it to start of next row
-	ld a, $14           ; 2c/2b
-	add l               ; 1c/1b
-	ld l, a             ; 1c/1b
-	adc h               ; 1c/1b
-	sub l               ; 1c/1b
-	ld h, a             ; 1c/1b
+    ld a, $14           ; 2c/2b
+    add l               ; 1c/1b
+    ld l, a             ; 1c/1b
+    adc h               ; 1c/1b
+    sub l               ; 1c/1b
+    ld h, a             ; 1c/1b
 ```
 
 Preloading the offset (`$14`) to de takes up two registers, which is a significant cost on the GBC, but allows the same add operation to take 2 cycles instead of 5.
