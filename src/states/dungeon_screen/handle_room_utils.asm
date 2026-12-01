@@ -290,6 +290,8 @@ ChestAlreadyOpen::
 FadeInRoom::
 	ld a, %10001000
 	ld [wBGPIToSet], a
+    ld a, 4
+    ld [wNumColorsToFade], a
 	call BGPaletteFadeIn
 
 	ret

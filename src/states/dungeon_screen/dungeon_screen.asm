@@ -71,6 +71,7 @@ Init::
     ld a, %10001000
 	ld [wBGPIToSet], a
 	call SetBGPalette
+
 	halt
     call RenderDungeonView
 
@@ -238,6 +239,8 @@ HandleSolidTileInteract:
 
 	ld a, %10001000
 	ld [wBGPIToSet], a
+	ld a, 4
+    ld [wNumColorsToFade], a
 	call BGPaletteFadeIn
 
 	ld a, $80
