@@ -37,8 +37,8 @@ HandleItemRoom::
 	call ChestAlreadyOpen
 
 	.fade
-	call FadeInRoom
 	call HideMetasprite
+	call FadeInRoom
 	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
@@ -71,8 +71,8 @@ HandleGoldRoom::
 	call ChestAlreadyOpen
 
 	.fade
-	call FadeInRoom
 	call HideMetasprite
+	call FadeInRoom
 	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
@@ -152,8 +152,8 @@ HandleMapRoom::
 	call ChestAlreadyOpen
 
 	.fade
-	call FadeInRoom
 	call HideMetasprite
+	call FadeInRoom
 	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
@@ -183,8 +183,8 @@ HandleKeyRoom::
 	call ChestAlreadyOpen
 
 	.fade
-	call FadeInRoom
 	call HideMetasprite
+	call FadeInRoom
 	call TurnPlayerAround
 	call FadeOutRoom
 	jp Main
