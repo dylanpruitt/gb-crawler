@@ -7,23 +7,27 @@ wOBPIToSet:: db
 wNumColorsToFade:: db
 ; stores color in separate 8-bit values (r/g/b - three bytes for each color)
 ; to make it easier to work with than packed 5-bit values
-wPaletteRGB888Buffer:: ds 32
+wPaletteRGB888Buffer: ds 32
 ; stores color in packed 2-byte native color values
-wPaletteRGB555Buffer:: ds 24
+wPaletteRGB555Buffer: ds 24
 ; stores color in separate 8-bit values (r/g/b - three bytes for each color)
 ; for palette to fade to when fading out
-wPaletteTargetRGB888:: ds 32
+wPaletteTargetRGB888: ds 32
+; stores how many colors are left to check when populating wPaletteTargetRGB888
+; because all registers are used there 
+wColorsLeft: db
 
 SECTION "Palette Utils", ROM0
 
 ; @param wBGPIToSet: BGPI value to set
-; @param hl: address of palette to read
+; @param de: address of palette to read
 SetBGPalette::
     ld a, [wBGPIToSet]
     ld [rBGPI], a
 
     REPT 8
-        ld a, [hli]
+        ld a, [de]
+        inc de
         ld [rBGPD], a
     ENDR
 
@@ -96,7 +100,7 @@ BGPaletteFadeIn::
     call PushRGB888ToRGB555Buffer
     call PushRGB555BufferToCRAM
     pop bc
-
+    halt
     dec c
     ld a, c
     cp 0
@@ -106,12 +110,12 @@ BGPaletteFadeIn::
 
 ; @param wBGPIToSet: BGPI value to set
 ; @param wNumColorsToFade: number of colors to fade in
-; @param hl: address of palette to read
+; @param de: address of palette to read
 BGPaletteFadeOut::
+    call GetTargetPaletteRGBValues
     call GetPalette8BitRGBValues
-    call GetTargetPalette8BitRGBValues
-    ; returns c to count number of fade steps - used in loop below
-    call GetNumFadeSteps
+    
+    ld c, 16 ; number of fade steps - because every palette includes black (0/0/0), it will always be 16 (max to get from white to black)
 
     .loop
     push bc
@@ -119,7 +123,7 @@ BGPaletteFadeOut::
     call PushRGB888ToRGB555Buffer
     call PushRGB555BufferToCRAM
     pop bc
-
+    halt
     dec c
     ld a, c
     cp 0
@@ -272,9 +276,10 @@ PushRGB555BufferToCRAM:
 
     ret
 
+; Fills wPaletteRGB888Buffer with palette data, converted to RGB888 format.
 ; @param wBGPIToSet: BGPI value to set
 ; @return wPaletteRGB888Buffer: RGB colors from palette converted to 8-bit values
-GetPalette8BitRGBValues::
+GetPalette8BitRGBValues:
     halt
 
     ld a, [wBGPIToSet]
@@ -282,6 +287,7 @@ GetPalette8BitRGBValues::
     ld d, 4
 
     ld hl, wPaletteRGB888Buffer
+
     .loop
     ; get red value
     ld a, [rBGPD]
@@ -323,4 +329,54 @@ GetPalette8BitRGBValues::
     inc c
     ld a, c
     ld [rBGPI], a
+    jr .loop
+
+; Fills wPaletteRGB888Buffer with palette data, converted to RGB888 format.
+; @param de: address of target palette
+; @return wPaletteTargetRGB888: RGB colors from target palette converted to 8-bit values
+GetTargetPaletteRGBValues:
+    ld hl, wPaletteTargetRGB888
+
+    ; in above function d is used as counter but it's needed here to store target palette in de
+    ld a, 4
+    ld [wColorsLeft], a
+
+    .loop
+    ; get red value
+    ld a, [de]
+    and %00011111
+    ld [hli], a
+
+    ; get green value
+    ld a, [de]
+    and %11100000
+    rlca
+    rlca
+    rlca
+    ld b, a
+
+    inc de
+
+    ld a, [de]
+    and %00000011
+    sla a
+    sla a
+    sla a
+    add b
+    ld [hli], a
+
+    ; get blue value
+    ld a, [de]
+    and %01111100
+    srl a
+    srl a
+    ld [hli], a
+
+    ld a, [wColorsLeft]
+    dec a
+    cp 0
+    ret z
+
+    ld [wColorsLeft], a
+    inc de
     jr .loop
