@@ -317,20 +317,20 @@ TurnPlayerAround::
 	ld [wPlayerDirection], a
 	ret
 
-; @return hl: pointer to area palette
+; @return de: pointer to area palette
 GetAreaPalette::
 	ld a, [wPlayerArea]
 	cp 0
 	jr nz, .1
-	ld hl, Palettes.dungeonA1
+	ld de, Palettes.dungeonA1
 	ret
 
 	.1
 	cp 1
 	jr nz, .2
-	ld hl, Palettes.dungeonA2
+	ld de, Palettes.dungeonA2
 	ret
 
 	.2
-	ld hl, Palettes.dungeonA3
+	ld de, Palettes.dungeonA3
 	ret
