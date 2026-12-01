@@ -18,27 +18,6 @@ SECTION "Palette Utils", ROM0
 
 ; @param wBGPIToSet: BGPI value to set
 ; @param hl: address of palette to read
-BGPaletteFadeOut::
-    halt
-
-    ld a, [wBGPIToSet]
-    ld [rBGPI], a
-
-    REPT 4
-        ld a, [hli]
-        ld [rBGPD], a
-        ld a, [hli]
-        ld [rBGPD], a
-
-        ld a, 4
-        ld [wVBlankCount], a
-        call WaitForVBlankLoop
-    ENDR
-
-    ret
-
-; @param wBGPIToSet: BGPI value to set
-; @param hl: address of palette to read
 SetBGPalette::
     ld a, [wBGPIToSet]
     ld [rBGPI], a
@@ -125,6 +104,29 @@ BGPaletteFadeIn::
 
     ret
 
+; @param wBGPIToSet: BGPI value to set
+; @param wNumColorsToFade: number of colors to fade in
+; @param hl: address of palette to read
+BGPaletteFadeOut::
+    call GetPalette8BitRGBValues
+    call GetTargetPalette8BitRGBValues
+    ; returns c to count number of fade steps - used in loop below
+    call GetNumFadeSteps
+
+    .loop
+    push bc
+    call DecRGB888Colors
+    call PushRGB888ToRGB555Buffer
+    call PushRGB555BufferToCRAM
+    pop bc
+
+    dec c
+    ld a, c
+    cp 0
+    jr nz, .loop
+
+    ret
+
 ; Increments colors in wPaletteRGB888Buffer, clamping RGB values at 31 (max for 5-bit color).
 ; @param wPaletteRGB888Buffer: 8-bit RGB palette color values
 ; @param wNumColorsToFade: number of colors to fade in
@@ -147,6 +149,48 @@ IncRGB888Colors:
 
     .next
     ld [hli], a
+    dec c
+    ld a, c
+    cp 0
+    jr nz, .loop
+    ret
+
+; Decrement colors in wPaletteRGB888Buffer, clamping RGB values based on wPaletteTargetRGB888.
+; @param wPaletteTargetRGB888: 8-bit RGB palette color values to fade to - used for clamping
+; @param wPaletteRGB888Buffer: 8-bit RGB palette color values
+; @param wNumColorsToFade: number of colors to fade in
+DecRGB888Colors:
+    ld de, wPaletteTargetRGB888
+    ld hl, wPaletteRGB888Buffer
+    ld a, [wNumColorsToFade]
+    ; in this case c is # of bytes to go through - each color has 3 bytes so this sets c to 3*wNumColorsToFade.
+    ld b, a
+    add b
+    add b
+    ld c, a
+
+    .loop
+    ; temporarily store target color value
+    ld a, [de]
+    ld b, a
+
+    ld a, [hl]
+    cp 2
+    jr nc, .safeSub
+    ; clamp a to 0 if <2 to prevent underflow
+    xor a
+    jr .clamp2
+    .safeSub
+    sub 2
+    .clamp2
+    cp b
+    jr nc, .next
+    ; if a < target, set a to target value
+    ld a, [de]
+
+    .next
+    ld [hli], a
+    inc de
     dec c
     ld a, c
     cp 0
@@ -228,12 +272,12 @@ PushRGB555BufferToCRAM:
 
     ret
 
+; @param wBGPIToSet: BGPI value to set
 ; @return wPaletteRGB888Buffer: RGB colors from palette converted to 8-bit values
 GetPalette8BitRGBValues::
     halt
 
-    ld a, 0
-    ld c, a
+    ld a, [wBGPIToSet]
     ld [rBGPI], a
     ld d, 4
 
