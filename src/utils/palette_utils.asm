@@ -284,6 +284,7 @@ GetPalette8BitRGBValues:
 
     ld a, [wBGPIToSet]
     ld [rBGPI], a
+    ld c, a
     ld d, 4
 
     ld hl, wPaletteRGB888Buffer
