@@ -26,19 +26,20 @@ I asked how to optimize the below function (`ClearBackgroundOld`) in the gbdev d
 
 Old version:  
 ![old ClearBackground function](clear_background_old.png)
+
 New version:  
 ![new ClearBackground function](clear_background_new.png)
 
-`ClearBackgroundNew` uses a couple of tricks to optimize the function. In the inner loop of `ClearBackgroundOld`, I check if the function's reached the end of a row every time a tile is updated:
+`ClearBackgroundNew` uses a couple of tricks to optimize the function. In the inner loop of `ClearBackgroundOld`, I check if the function reached the end of a row every time a tile is updated:
 ```avrasm
     cp 12               ; 2c/2b
     jr nz, .col         ; 3c/2b taken (2c untaken)
 ```
 This code block costs 5 cycles to run once. That means by being run 156 times (the amount of tiles that are updated), it adds a whopping **780** cycles to the function's runtime.
 
-`ClearBackgroundNew` uses the `REPT` keyword in `.loop` to avoid this - `REPT N` is syntactic sugar that translates to "duplicate this code block N times in the compiled ROM". As strange as this may sound, it's a powerful tool for optimization. 
+`ClearBackgroundNew` uses the `REPT` keyword in `.loop` to avoid this - `REPT N` is syntactic sugar that translates to "duplicate this code block N times in the compiled ROM". As strange as this may sound, it's a powerful tool for optimization, and in this case it removes the need to do the above check entirely. 
 
-It is possible to use nested `REPT` statements to remove the need to track/check `c` as well, but because the code is duplicated it bloats the ROM, for not much gain in speed. The check for `$99A3` (address the function hits after finishing) isn't as bad because it only runs at the end of each row, but it's also brittle - it's unclear from code that this is supposed to run 13 times. Using `c` to track how many rows should be updated is also nice for this too.
+It is possible to use nested `REPT` statements to remove the need to track/check `c` as well, but because the code is duplicated it bloats the ROM, for not much gain in speed. The check for `$99A3` (address the function hits after finishing) isn't as bad because it only runs at the end of each row, but it's also brittle - if code never hits that address the loop will never end. Using `c` to track how many rows should be updated is also nice for this too.
 
 This code block from `ClearBackgroundOld` can be rewritten better:
 ```avrasm
@@ -61,7 +62,7 @@ Loading numbers to registers is always more expensive than loading one register 
     ld h, a             ; 1c/1b
 ```
 
-Preloading the offset (`$14`) to de takes up two registers, which is a significant cost on the GBC, but allows the same add operation to take 2 cycles instead of 5.
+Preloading the offset (`$14`) to de takes up two registers, which is a significant cost on the GBC, but allows the same add operation to take 2 cycles instead of 7.
 
 Putting all of these tricks together, the new function is nearly 5 times faster than the old one, although both of them are functional Assembly code. Starting with this made me a lot better at Assembly, and it continues to blow my mind how much of a difference there is between optimized and unoptimized Assembly code.
 
@@ -119,7 +120,7 @@ Thankfully, saving/loading game data isn't too hard. To do that, you have to spe
 
 
 ### Wrapping It Up 
-I had a lot of fun working on this - I wanted to do something that was an ambitious programming project where I could get hands-on without LLM assistance, but also small enough that I could actually do it in a decent amount of time, and overall I think this what exactly what I was looking for.
+I had a lot of fun working on this - I wanted to do something that was an ambitious programming project where I could get hands-on and finish it entirely without an LLM, but also small enough that I could actually do it in a decent amount of time, and overall I think this what exactly what I was looking for.
 
 I learned a lot about Assembly, how things work 'under the hood', a lot of quirks of the Game Boy, and how to deal with things like strings + string formatting that are very easy to take for granted as 'they just work' in modern languages.
 
