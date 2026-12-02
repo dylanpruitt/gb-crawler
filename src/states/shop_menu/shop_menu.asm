@@ -25,6 +25,12 @@ ShopMenuInit::
 	ld hl, $9A2A
 	ld [hl], $05
 
+	ld a, %10000000
+	ld [wOBPIToSet], a
+	ld hl, Palettes.brian
+	halt
+	call SetOBJPalette
+
 	ld a, HIGH(BrianMetasprite)
 	ld [wMetaspriteAddress], a
 	ld a, LOW(BrianMetasprite)

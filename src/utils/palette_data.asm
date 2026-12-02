@@ -12,3 +12,4 @@ Palettes::
     .allBlack:: db $00, $00, $00, $00, $00, $00, $00, $00
     .allWhite:: db $FF, $7F, $FF, $7F, $FF, $7F, $FF, $7F
     .minimapYellow:: db $B5, $02, $9C, $03, $B5, $02, $00, $00
+    .brian:: db $FF, $7F, $BC, $45, $42, $40, $00, $00
