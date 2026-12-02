@@ -43,6 +43,7 @@ EntryPoint::
 
 	call InitEnemySprites
 	call InitializeMiscSprites
+	call InitShopSprite
 	call InitializeTilemaps
 	call InitializePalettes
 	call InitializeTilemapAttributes
@@ -99,12 +100,12 @@ InitializeTilemaps:
 InitializePalettes:
 	ld a, %10000000
 	ld [wBGPIToSet], a
-	ld de, Palettes.UI
+	ld de, Palettes.allWhite
 	call SetBGPalette
 
 	ld a, %10001000
 	ld [wBGPIToSet], a
-	ld de, Palettes.dungeonA1
+	ld de, Palettes.allWhite
 	call SetBGPalette
 
 	ld a, %10010000

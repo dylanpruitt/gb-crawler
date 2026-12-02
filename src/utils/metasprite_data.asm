@@ -122,3 +122,23 @@ ChestOpenMetasprite::
 	db 16,16,94,0
 	db 16,24,95,0
 	db END_METASPRITE
+
+BrianMetasprite::
+	db 0,0,128,0
+	db 0,8,129,0
+	db 0,16,130,0
+	db 8,0,133,0
+	db 8,8,134,0
+	db 8,16,135,0
+	db 8,24,136,0
+	db 16,0,138,0
+	db 16,8,139,0
+	db 16,16,140,0
+	db 16,24,141,0
+	db 16,32,142,0
+	db 24,0,143,0
+	db 24,8,144,0
+	db 24,16,145,0
+	db 24,24,146,0
+	db 24,32,147,0
+	db END_METASPRITE

@@ -25,6 +25,17 @@ ShopMenuInit::
 	ld hl, $9A2A
 	ld [hl], $05
 
+	ld a, HIGH(BrianMetasprite)
+	ld [wMetaspriteAddress], a
+	ld a, LOW(BrianMetasprite)
+	ld [wMetaspriteAddress+1], a
+	xor a
+	ld [wOAMOffset], a
+	ld a, 56
+	ld [wYPosition], a
+	ld [wXPosition], a
+	call RenderMetasprite
+
 	ld de, ShopMenuText.shopIntro
 	ld hl, $99C1
 	call DrawText
