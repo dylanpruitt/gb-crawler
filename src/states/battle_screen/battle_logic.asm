@@ -310,6 +310,16 @@ CheckPlayerDied:
 	call WaitForAPress
 	call ClearBottomUI
 
+	xor a
+	ld [wOAMOffset], a
+	call HideMetasprite
+
+	ld a, %10000000
+	ld [wBGPIToSet], a
+	ld a, 8
+	ld [wNumColorsToFade], a
+	call BGPaletteFadeIn
+
 	jp EntryPoint
 
 PromotePlayer:
