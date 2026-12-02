@@ -221,7 +221,9 @@ UpdateWTilemapBuffer:
 	.renderDoor1D
 	call GetPlayerFacingTile
 	ld b, a
+	push hl
 	call CheckKeyDoorUnlocked
+	pop hl
 	ld a, c
 	cp 0
 	jr nz, .renderOpenDoor
@@ -280,7 +282,9 @@ UpdateWTilemapBuffer:
 	.renderDoor2D
 	call GetPlayerFacingTile2D
 	ld b, a
+	push hl
 	call CheckKeyDoorUnlocked
+	pop hl
 	ld a, c
 	cp 0
 	jr nz, .renderOpenDoor2D
