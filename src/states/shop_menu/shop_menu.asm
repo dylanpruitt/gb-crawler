@@ -112,4 +112,7 @@ HandleStateExit:
 
 	call StopPlayingAudio
 
+	ld a, 1
+	ld [wRepeatEnabled], a
+
 	jp JpMain

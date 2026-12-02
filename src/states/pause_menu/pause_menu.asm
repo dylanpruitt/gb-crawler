@@ -101,4 +101,7 @@ MainCheckB:
 	call ClearBottomUI
 	call ClearLeftoverUI
 
+	ld a, 1
+	ld [wRepeatEnabled], a
+
 	jp Main
