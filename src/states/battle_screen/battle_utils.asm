@@ -51,17 +51,17 @@ InitEnemy::
 	; enemy macro params: HP, atk, def, xp, gold, ptr to name, ptr to metasprite
 	cp 0
 	jr nz, .enemy2
-	enemy 2, 1, 0, 1, 1, MonsterText.goblin, GoblinMetasprite
+	enemy 2, 1, 0, 1, 3, MonsterText.goblin, GoblinMetasprite
 	ret
 	.enemy2
 	cp 1
 	jr nz, .enemy3
-	enemy 4, 2, 1, 3, 2, MonsterText.brute, BruteMetasprite
+	enemy 5, 2, 1, 3, 4, MonsterText.brute, BruteMetasprite
 	ret
 	.enemy3
 	cp 2
 	jr nz, .enemy4
-	enemy 4, 3, 0, 4, 5, MonsterText.saber, SaberMetasprite
+	enemy 5, 3, 0, 5, 5, MonsterText.saber, SaberMetasprite
 	ret
 	.enemy4
 	enemy 22, 4, 0, 10, 10, MonsterText.rex, RexMetasprite

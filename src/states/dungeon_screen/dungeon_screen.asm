@@ -26,7 +26,7 @@ Init::
     ld a, $D7
     ld [wPlayerPosition], a
 
-    ld a, 1
+    ld a, 13
 	ld [wStepsUntilBattle], a
 
     xor a

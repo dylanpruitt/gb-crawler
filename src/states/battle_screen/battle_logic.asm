@@ -357,7 +357,7 @@ EscapeBattle::
 	ld a, 1
 	ld [wRepeatEnabled], a
 
-	ld a, 10
+	ld a, 13
 	ld [wStepsUntilBattle], a
 	
 	jp JpMain
