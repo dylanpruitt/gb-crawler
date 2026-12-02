@@ -80,6 +80,13 @@ CheckA:
 	ld a, [wNewKeys]
 	and a, PAD_A
 	jr z, WinScreenLoop
+
+	ld a, %10000000
+	ld [wBGPIToSet], a
+	ld a, 8
+	ld [wNumColorsToFade], a
+	call BGPaletteFadeIn
+
 	jp EntryPoint
 	
 Text:
