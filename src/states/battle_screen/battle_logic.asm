@@ -112,6 +112,12 @@ CheckEnemyDied::
 	call WaitForAPress
 	call ClearBottomUI
 
+	ld a, %10000000
+	ld [wBGPIToSet], a
+	ld a, 8
+	ld [wNumColorsToFade], a
+	call BGPaletteFadeIn
+
 	jp InitWinScreen
 
 	.next

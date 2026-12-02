@@ -49,6 +49,15 @@ InitWinScreen::
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON | LCDC_WIN_OFF | LCDC_WIN_9C00
     ld [rLCDC], a
 
+    ld de, Palettes.UI
+	ld hl, wPaletteTargetRGB888
+	call GetTargetPaletteRGBValues
+	ld a, %10000000
+	ld [wBGPIToSet], a
+	ld a, 4
+    ld [wNumColorsToFade], a
+	call BGPaletteFadeOut
+
     ; TODO for testing, probably don't need to reinitialize in finished game
     ld a, 3
     ld [wTextSpeed], a
