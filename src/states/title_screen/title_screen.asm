@@ -3,6 +3,18 @@ INCLUDE "src/charmap.inc"
 
 SECTION "Title Screen Logic", ROM0
 TitleScreenInit::
+	; fade out UI/dungeon palettes
+	ld de, Palettes.UI
+	ld hl, wPaletteTargetRGB888
+	call GetTargetPaletteRGBValues
+	ld de, Palettes.dungeonA1
+	call GetTargetPaletteRGBValues
+	ld a, 8
+    ld [wNumColorsToFade], a
+    ld a, %10000000
+	ld [wBGPIToSet], a
+	call BGPaletteFadeOut
+
     ld a, 48
     ld [wCursorY], a
     ld a, 32
@@ -73,7 +85,7 @@ CheckStartingGame:
 	and a, PAD_START | PAD_A
 	jr z, TitleScreenLoop
 	jp Init
-	
+
 Text:
 	setcharmap main
 	.title1 db "crawler", END_STRING_CHAR
