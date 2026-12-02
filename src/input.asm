@@ -53,14 +53,16 @@ UpdateKeys::
     ld hl, wRepeatCtr
     ld c, [hl]
     ld [hl], 0
+    ; if nothing's currently held down, reset wRepeatCtr to 0
+    ld a, [wCurKeys]
     and a
-    ret z ; if nothing's currently held down, reset wRepeatCtr to 0
-    inc c ; increment wRepeatCtr, if it's <20 return early
+    ret z
+    inc c ; increment wRepeatCtr, if it's <6 return early
     ld [hl], c
     ld a, c
-    cp 20
+    cp 6
     ret nz
-    xor a ; if wRepeatCtr is 20, reset to 0 and set [wCurKeys] to 0
+    xor a ; if wRepeatCtr is 6, reset to 0 and set [wCurKeys] to 0
     ld [hl], a
     ld [wCurKeys], a ; doing that makes wNewKeys whatever's being held now!
 
