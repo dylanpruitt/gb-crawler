@@ -25,6 +25,8 @@ ShopMenuInit::
 	ld hl, $9A2A
 	ld [hl], $05
 
+	call RenderShopDesk
+
 	ld a, %10000000
 	ld [wOBPIToSet], a
 	ld hl, Palettes.brian
@@ -37,8 +39,9 @@ ShopMenuInit::
 	ld [wMetaspriteAddress+1], a
 	xor a
 	ld [wOAMOffset], a
-	ld a, 56
+	ld a, 59
 	ld [wYPosition], a
+	ld a, 56
 	ld [wXPosition], a
 	call RenderMetasprite
 
@@ -122,6 +125,14 @@ HandleStateExit:
 	call HideCursor
 	call ClearBottomUI
 	call ClearLeftoverUI
+
+	xor a
+	ld [wOAMOffset], a
+	call HideMetasprite
+
+	; cover up tile that would stand out during fade
+	ld hl, $990B
+	ld [hl], $0A
 
 	call FadeInRoom
 	call TurnPlayerAround
