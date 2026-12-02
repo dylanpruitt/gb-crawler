@@ -1,6 +1,7 @@
 SECTION "Handle Room State", WRAM0
 wGoldReward:: db
 wRoomPosition:: db ; position player is at to interact with room
+wPositionToMoveTo:: db ; position player should end up at from move room
 
 SECTION "Handle Room Utils", ROM0
 
@@ -78,11 +79,11 @@ HandleGoldRoom::
 	jp Main
 
 ; Handles logic to move player to a different position.
-; @param b: position to move to 
+; @param wPositionToMoveTo: position to move to 
 HandleMoveRoom::
 	call FadeInRoom
 
-	ld a, b
+	ld a, [wPositionToMoveTo]
 	ld [wPlayerPosition], a
 	
 	call FadeOutRoom

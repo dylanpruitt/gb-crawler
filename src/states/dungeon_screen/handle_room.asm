@@ -35,14 +35,16 @@ HandleRoom::
 	cp $A7
 	jr nz, .move2
 
-	ld b, $87
+	ld a, $87
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move2
 	cp $87
 	jp nz, .move3
 
-	ld b, $A7
+	ld a, $A7
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move3
@@ -52,7 +54,8 @@ HandleRoom::
 	ld a, 1
 	ld [wPlayerArea], a
 
-	ld b, $82
+	ld a, $82
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move4
@@ -62,7 +65,8 @@ HandleRoom::
 	ld a, 0
 	ld [wPlayerArea], a
 
-	ld b, $84
+	ld a, $84
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move5
@@ -72,7 +76,8 @@ HandleRoom::
 	ld a, 1
 	ld [wPlayerArea], a
 
-	ld b, $43
+	ld a, $43
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move6
@@ -82,7 +87,8 @@ HandleRoom::
 	ld a, 0
 	ld [wPlayerArea], a
 
-	ld b, $45
+	ld a, $45
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move7
@@ -92,7 +98,8 @@ HandleRoom::
 	ld a, 2
 	ld [wPlayerArea], a
 
-	ld b, $4B
+	ld a, $4B
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	.move8
@@ -102,7 +109,8 @@ HandleRoom::
 	ld a, 0
 	ld [wPlayerArea], a
 
-	ld b, $49
+	ld a, $49
+	ld [wPositionToMoveTo], a
 	jp HandleMoveRoom
 
 	; check if this is room with gold chest
