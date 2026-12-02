@@ -307,6 +307,8 @@ FadeOutRoom::
 	call GetAreaPalette
 	ld a, %10001000
 	ld [wBGPIToSet], a
+	ld hl, wPaletteTargetRGB888
+	call GetTargetPaletteRGBValues
 	call BGPaletteFadeOut
 
 	ret

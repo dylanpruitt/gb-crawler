@@ -10,4 +10,5 @@ Palettes::
     .enemySaber:: db $FF, $7F, $9F, $03, $81, $34, $00, $00
     .enemyRex:: db $FF, $7F, $42, $02, $03, $2C, $00, $00
     .allBlack:: db $00, $00, $00, $00, $00, $00, $00, $00
+    .allWhite:: db $FF, $7F, $FF, $7F, $FF, $7F, $FF, $7F
     .minimapYellow:: db $B5, $02, $9C, $03, $B5, $02, $00, $00

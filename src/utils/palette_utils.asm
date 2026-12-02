@@ -7,12 +7,12 @@ wOBPIToSet:: db
 wNumColorsToFade:: db
 ; stores color in separate 8-bit values (r/g/b - three bytes for each color)
 ; to make it easier to work with than packed 5-bit values
-wPaletteRGB888Buffer: ds 32
+wPaletteRGB888Buffer: ds 24
 ; stores color in packed 2-byte native color values
-wPaletteRGB555Buffer: ds 24
+wPaletteRGB555Buffer: ds 16
 ; stores color in separate 8-bit values (r/g/b - three bytes for each color)
 ; for palette to fade to when fading out
-wPaletteTargetRGB888: ds 32
+wPaletteTargetRGB888:: ds 24
 ; stores how many colors are left to check when populating wPaletteTargetRGB888
 ; because all registers are used there 
 wColorsLeft: db
@@ -110,9 +110,8 @@ BGPaletteFadeIn::
 
 ; @param wBGPIToSet: BGPI value to set
 ; @param wNumColorsToFade: number of colors to fade in
-; @param de: address of palette to read
+; @param wPaletteTargetRGB888: buffer with target palette values
 BGPaletteFadeOut::
-    call GetTargetPaletteRGBValues
     call GetPalette8BitRGBValues
     
     ld c, 16 ; number of fade steps - because every palette includes black (0/0/0), it will always be 16 (max to get from white to black)
@@ -278,6 +277,7 @@ PushRGB555BufferToCRAM:
 
 ; Fills wPaletteRGB888Buffer with palette data, converted to RGB888 format.
 ; @param wBGPIToSet: BGPI value to set
+; @param wNumColorsToFade: num colors to fade
 ; @return wPaletteRGB888Buffer: RGB colors from palette converted to 8-bit values
 GetPalette8BitRGBValues:
     halt
@@ -285,7 +285,8 @@ GetPalette8BitRGBValues:
     ld a, [wBGPIToSet]
     ld [rBGPI], a
     ld c, a
-    ld d, 4
+    ld a, [wNumColorsToFade]
+    ld d, a
 
     ld hl, wPaletteRGB888Buffer
 
@@ -334,10 +335,9 @@ GetPalette8BitRGBValues:
 
 ; Fills wPaletteRGB888Buffer with palette data, converted to RGB888 format.
 ; @param de: address of target palette
+; @param hl: address in wPaletteTargetRGB888 to update (hl is used instead of wPaletteTargetRGB888 so you could start adding at different index)
 ; @return wPaletteTargetRGB888: RGB colors from target palette converted to 8-bit values
-GetTargetPaletteRGBValues:
-    ld hl, wPaletteTargetRGB888
-
+GetTargetPaletteRGBValues::
     ; in above function d is used as counter but it's needed here to store target palette in de
     ld a, 4
     ld [wColorsLeft], a

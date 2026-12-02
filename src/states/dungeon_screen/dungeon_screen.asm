@@ -253,9 +253,12 @@ HandleSolidTileInteract:
 	ld [wVBlankCount], a
 	call WaitForVBlankLoop
 
-	call GetAreaPalette
 	ld a, %10001000
 	ld [wBGPIToSet], a
+
+	call GetAreaPalette
+	ld hl, wPaletteTargetRGB888
+	call GetTargetPaletteRGBValues
 	call BGPaletteFadeOut
 
 	call HandleRoom
