@@ -76,11 +76,12 @@ Working with strings in Assembly is pretty interesting; in most modern programmi
 
 In Assembly, you have to think a bit more about how to store a string - one approach is to have a byte hold a string length, followed by that number of characters, but the only approach I've seen used for the GBC is having a special delimiter character to signal the end of a string.
 
-[text_utils.asm](src/text_utils.asm) contains a bunch of methods to deal with printing/formatting strings - this was mostly recycled from gbdev examples/better versions of functions I got when I asked for feedback. String formatting was particularly interesting to me because I'd never thought about how to implement it before, and I had a very difficult time figuring out how to print string variables at first.
+[text_utils.asm](../src/text_utils.asm) contains a bunch of methods to deal with printing/formatting strings - this was mostly recycled from gbdev examples/better versions of functions I got when I asked for feedback. String formatting was particularly interesting to me because I'd never thought about how to implement it before, and I had a very difficult time figuring out how to print string variables at first.
 
 Another interesting bit here is that integers that show up on the UI (player health, gold, xp, number of items, etc.) are stored in a format called [packed binary coded decimal](https://gbdev.io/gb-asm-tutorial/part2/bcd.html), or BCD for short.
 
 In a byte, there are two 'nibbles' (digits ranging from 0-F), like this: `0F`
+
 In a packed BCD format, the nibbles only use digits from 0-9, like this: `88`
 
 Under the hood, this means you have to do some extra work when adding/subtracting BCD values so you don't accidentally end up with something like `1F`, but it has two nice advantages:
