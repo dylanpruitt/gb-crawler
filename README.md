@@ -13,4 +13,4 @@ GNU Make/RGBDS/Python are required to build this ROM locally - see [this guide](
 After you have a local env set up, run `make` in the repo root directory to create a `crawler.gb` ROM. You can then run that ROM in an emulator like [Emulicious](https://emulicious.net/).
 
 ### How it was Made
-See [the docs folder](docs/making-of.md) for a deeper dive on some interesting technical bits I learned and ran into while working on this.
+See [the docs](docs/making-of.md) for a deeper dive on some interesting technical bits I learned and ran into while working on this.

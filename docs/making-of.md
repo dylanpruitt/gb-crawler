@@ -74,14 +74,18 @@ I ended up using a tilemap buffer and updating that outside of VBlank, so that I
 ### Strings & Text Formatting
 Working with strings in Assembly is pretty interesting; in most modern programming languages you can declare a variable as a string, and it "just works".
 
+In Assembly, you have to think a bit more about how to store a string - one approach is to have a byte hold a string length, followed by that number of characters, but the only approach I've seen used for the GBC is having a special delimiter character to signal the end of a string.
 
-**todo storing Strings**
+[text_utils.asm](src/text_utils.asm) contains a bunch of methods to deal with printing/formatting strings - this was mostly recycled from gbdev examples/better versions of functions I got when I asked for feedback. String formatting was particularly interesting to me because I'd never thought about how to implement it before, and I had a very difficult time figuring out how to print string variables at first.
 
-**todo text formatting neat**
+Another interesting bit here is that integers that show up on the UI (player health, gold, xp, number of items, etc.) are stored in a format called [packed binary coded decimal](https://gbdev.io/gb-asm-tutorial/part2/bcd.html), or BCD for short.
 
-**todo control chars**
+In a byte, there are two 'nibbles' (digits ranging from 0-F), like this: `0F`
+In a packed BCD format, the nibbles only use digits from 0-9, like this: `88`
 
-**todo text lookups**
+Under the hood, this means you have to do some extra work when adding/subtracting BCD values so you don't accidentally end up with something like `1F`, but it has two nice advantages:
+- you can store 2 digits in a single byte; nothing in the game that's displayed needs to track an integer value >99 so they all just use one byte
+- and there's no extra work to convert to decimal before rendering it to a screen, it's already in that format (the main advantage of BCD)
 
 ### Metasprites
 The GBC has 'objects' (sprites that have transparency + can be moved) but these can only be 8x8 or 8x16 in size. To render a larger sprite, like 32x32, a group of objects (called a '[metasprite](https://gbdev.io/gb-asm-tutorial/part3/sprites-metasprites.html)') are all rendered together. I store metasprite data in [metasprite_data.asm](https://github.com/dylanpruitt/gb-crawler/blob/main/src/utils/metasprite_data.asm) and logic to handle metasprites in [metasprite_utils.asm](https://github.com/dylanpruitt/gb-crawler/blob/main/src/utils/metasprite_utils.asm) - this is a stripped down version of logic from the link above, but in this game I only care about showing/hiding metasprites and do not work with animation, so it's good enough.
