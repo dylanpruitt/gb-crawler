@@ -118,7 +118,6 @@ Each song starts with a pointer to data for the 2 channels and a tempo to play; 
 ### Saving/Loading
 Thankfully, saving/loading game data isn't too hard. To do that, you have to specify a cartridge type + SRAM size in the header (SRAM is where save data is stored). I also use a ['psuedo-checksum'](https://gbdev.io/gb-asm-tutorial/cheatsheet.html#save-data) at the beginning of SRAM to tell whether save data exists or not - when uninitialized, SRAM is full of garbage values, so having a few bytes match a specific value signals that data has been written to.
 
-
 ### Wrapping It Up 
 I had a lot of fun working on this - I wanted to do something that was an ambitious programming project where I could get hands-on and finish it entirely without an LLM, but also small enough that I could actually do it in a decent amount of time, and overall I think this what exactly what I was looking for.
 
