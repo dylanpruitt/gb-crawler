@@ -34,6 +34,9 @@ def generate_object_files(asm_files):
 		# prefix object filename with parent folder name, if that isn't src/
 		if split_path[0] != "src":
 			object_filename = f"{split_path[0].split(os.path.sep)[-1]}_{object_filename}"
+		# create obj/ directory if it doesn't exist
+		if not os.path.exists("obj"):
+			os.mkdir("obj")
 		object_filepath = os.path.join("obj", object_filename)
 		print(f"make obj file: {asm_file} -> {object_filepath}")
 		subprocess.run(["rgbasm", "-o", object_filepath, asm_file])

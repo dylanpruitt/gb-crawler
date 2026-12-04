@@ -5,6 +5,7 @@ make:
 	rgbgfx -o assets/player_icon.2bpp assets/player_icon.png
 	rgbgfx -o assets/brute.2bpp assets/brute.png
 	rgbgfx -o assets/brian.2bpp assets/brian.png
+	rgbgfx -o assets/cursor.2bpp assets/cursor.png
 	rgbgfx -o assets/goblin.2bpp assets/goblin.png
 	rgbgfx -o assets/saber.2bpp assets/saber.png
 	rgbgfx -o assets/rex.2bpp assets/rex.png
