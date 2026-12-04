@@ -122,7 +122,7 @@ HandleAmbushRoom::
 	call FadeInRoom
 	call TurnPlayerAround
 	call FadeOutRoom
-	jp Main
+	jp JpMain
 
 ; Handles logic for room where player finds the dungeon map. 
 HandleMapRoom::
